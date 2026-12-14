@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://dk0eh7nl66ave"]
+
+[ext_resource type="Script" uid="uid://chmnayxpl46at" path="res://scripts/BattleScene.gd" id="1_ltshs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gkmpl"]
+size = Vector2(1185, 9)
+
+[node name="BatlleScene" type="Node2D" unique_id=395458138]
+script = ExtResource("1_ltshs")
+
+[node name="StageBackground" type="ColorRect" parent="." unique_id=895368761]
+offset_left = -37.0
+offset_top = -25.0
+offset_right = 1194.0
+offset_bottom = 677.0
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=924549842]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1757625350]
+position = Vector2(582.5, 643.5)
+shape = SubResource("RectangleShape2D_gkmpl")
+
+[node name="SpawnP1" type="Marker2D" parent="." unique_id=434917637]
+position = Vector2(144, 598)
+
+[node name="SpawnP2" type="Marker2D" parent="." unique_id=1558263319]
+position = Vector2(1013, 603)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1480233690]
+
+[node name="P1HealthBar" type="ProgressBar" parent="HUD" unique_id=292778466]
+offset_left = 5.0
+offset_top = 3.0
+offset_right = 454.0
+offset_bottom = 30.0
+
+[node name="P2HealthBar" type="ProgressBar" parent="HUD" unique_id=28729355]
+offset_left = 656.0
+offset_top = 4.0
+offset_right = 1150.0
+offset_bottom = 31.0
+
+[node name="TimerLabel" type="Label" parent="HUD" unique_id=111348105]
+offset_left = 513.0
+offset_top = 5.0
+offset_right = 594.0
+offset_bottom = 31.0
+
+[node name="P1RoundsLabel" type="Label" parent="HUD" unique_id=486406410]
+offset_left = 463.0
+offset_top = 7.0
+offset_right = 511.0
+offset_bottom = 34.0
+
+[node name="P2RoundsLabel" type="Label" parent="HUD" unique_id=1006375708]
+offset_left = 612.0
+offset_top = 7.0
+offset_right = 652.0
+offset_bottom = 30.0
+
+[node name="ResultLabel" type="Label" parent="HUD" unique_id=876353386]
+offset_left = 249.0
+offset_top = 68.0
+offset_right = 850.0
+offset_bottom = 177.0
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1865988096]
+offset = Vector2(576, 324)
+anchor_mode = 0

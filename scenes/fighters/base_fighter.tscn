@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://c28133p1xuktj"]
+
+[ext_resource type="Script" uid="uid://16mis4wxuuf5" path="res://scripts/Basefighter.gd" id="1_c0pj1"]
+[ext_resource type="Texture2D" uid="uid://ltskj5k0ypcw" path="res://icon.svg" id="2_d2p6b"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lnlw2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c0pj1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d2p6b"]
+
+[node name="BaseFighter" type="CharacterBody2D" unique_id=424251490]
+script = ExtResource("1_c0pj1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1227167198]
+shape = SubResource("RectangleShape2D_lnlw2")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=291562473]
+
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=885742137]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_d2p6b")
+
+[node name="Hurtbox" type="Area2D" parent="Visuals" unique_id=948684427]
+collision_layer = 2
+collision_mask = 65535
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visuals/Hurtbox" unique_id=1099669460]
+shape = SubResource("RectangleShape2D_c0pj1")
+
+[node name="Hitbox" type="Area2D" parent="Visuals" unique_id=1730858962]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visuals/Hitbox" unique_id=1295164862]
+position = Vector2(25, 0)
+shape = SubResource("RectangleShape2D_d2p6b")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=387947680]

@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://bry2f8748n41u"]
+
+[ext_resource type="Script" uid="uid://b82w7cvr124rt" path="res://scripts/mode_select.gd" id="1_gqnsl"]
+
+[node name="ModeSelect" type="Control" unique_id=1937152340]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gqnsl")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2142452125]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 170.0
+offset_right = 745.0
+offset_bottom = 465.0
+alignment = 1
+
+[node name="BtnVersusP2" type="Button" parent="VBoxContainer" unique_id=1487361717]
+layout_mode = 2
+text = "1v1 Local
+"
+
+[node name="BtnVersusCPU" type="Button" parent="VBoxContainer" unique_id=31100857]
+layout_mode = 2
+text = "1v1 vs CPU
+"
+
+[node name="BtnStory" type="Button" parent="VBoxContainer" unique_id=2065311543]
+layout_mode = 2
+disabled = true
+text = "Modo Historia - Em Breve
+"
+
+[connection signal="pressed" from="VBoxContainer/BtnVersusP2" to="." method="_on_btn_versus_p_2_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnVersusCPU" to="." method="_on_btn_versus_cpu_pressed"]
+[connection signal="pressed" from="VBoxContainer/BtnStory" to="." method="_on_btn_story_pressed"]

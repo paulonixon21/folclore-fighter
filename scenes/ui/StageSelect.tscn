@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://ddkb34xiccow3"]
+
+[ext_resource type="Script" uid="uid://batsxv4aofw7g" path="res://scripts/stage_select.gd" id="1_y6wgd"]
+
+[node name="StageSelect" type="Control" unique_id=506972274]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_y6wgd")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=162578600]
+layout_mode = 0
+offset_left = 490.0
+offset_top = 279.0
+offset_right = 530.0
+offset_bottom = 319.0
+
+[node name="BtnFloresta" type="Button" parent="HBoxContainer" unique_id=1300027289]
+layout_mode = 2
+
+[node name="BtnBeiraRio" type="Button" parent="HBoxContainer" unique_id=1407139973]
+layout_mode = 2
+
+[node name="BtnCaverna" type="Button" parent="HBoxContainer" unique_id=1908959420]
+layout_mode = 2

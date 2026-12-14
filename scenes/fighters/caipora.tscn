@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://xmgfiqqsqrk"]
+
+[ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_qgy6s"]
+
+[node name="Caipora" unique_id=424251490 instance=ExtResource("1_qgy6s")]
+modulate = Color(1, 0, 0.035351753, 1)
+max_hp = 300

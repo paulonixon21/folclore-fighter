@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://ccj0jd3plqn2p"]
+
+[ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
+
+[node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
+modulate = Color(1, 0.8165152, 0, 1)
+walk_speed = 400.0

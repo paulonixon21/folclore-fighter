@@ -1,0 +1,141 @@
+extends Node2D
+
+@onready var p1_bar: ProgressBar = $HUD/P1HealthBar
+@onready var p2_bar: ProgressBar = $HUD/P2HealthBar
+@onready var p1_rounds_label: Label = $HUD/P1RoundsLabel
+@onready var p2_rounds_label: Label = $HUD/P2RoundsLabel
+@onready var timer_label: Label = $HUD/TimerLabel
+@onready var result_label: Label = $HUD/ResultLabel
+
+var p1: CharacterBody2D
+var p2: CharacterBody2D
+
+var p1_wins: int = 0
+var p2_wins: int = 0
+var current_round: int = 1
+var time_left: float = 99.0
+var round_active: bool = false
+var shake_strength: float = 0.0
+
+func _ready() -> void:
+	setup_stage_visual()
+	spawn_fighters()
+	update_round_icons()
+	start_round()
+
+func setup_stage_visual() -> void:
+	match GameManager.selected_stage:
+		"Floresta": $StageBackground.color = Color(0.15, 0.35, 0.15)
+		"BeiraRio": $StageBackground.color = Color(0.15, 0.25, 0.45)
+		"Caverna":  $StageBackground.color = Color(0.25, 0.15, 0.30)
+
+func spawn_fighters() -> void:
+	var p1_scene = load(GameManager.character_scenes[GameManager.p1_character])
+	var p2_scene = load(GameManager.character_scenes[GameManager.p2_character])
+	
+	p1 = p1_scene.instantiate()
+	p2 = p2_scene.instantiate()
+	
+	p1.player_prefix = "p1_"
+	p1.is_cpu = false
+	
+	p2.player_prefix = "p2_"
+	p2.is_cpu = (GameManager.current_mode == "VERSUS_CPU")
+	
+	add_child(p1)
+	add_child(p2)
+	
+	p1.opponent = p2
+	p2.opponent = p1
+
+func start_round() -> void:
+	round_active = false
+	time_left = 99.0
+	timer_label.text = "99"
+	
+	p1.can_move = false
+	p2.can_move = false
+	p1.reset_fighter($SpawnP1.global_position)
+	p2.reset_fighter($SpawnP2.global_position)
+	
+	p1_bar.value = p1.max_hp
+	p2_bar.value = p2.max_hp
+	
+	result_label.text = "ROUND " + str(current_round)
+	result_label.visible = true
+	await get_tree().create_timer(1.2).timeout
+	
+	result_label.text = "LUTEM!"
+	await get_tree().create_timer(0.6).timeout
+	
+	result_label.visible = false
+	p1.can_move = true
+	p2.can_move = true
+	round_active = true
+
+func _process(delta: float) -> void:
+	process_camera_shake(delta)
+	
+	if not round_active or not p1 or not p2:
+		return
+		
+	p1_bar.value = p1.current_hp
+	p2_bar.value = p2.current_hp
+	
+	time_left -= delta
+	timer_label.text = str(max(0, ceil(time_left)))
+	
+	if p1.current_hp <= 0:
+		end_round(2, "K.O.!")
+	elif p2.current_hp <= 0:
+		end_round(1, "K.O.!")
+	elif time_left <= 0:
+		var winner = 1 if p1.current_hp >= p2.current_hp else 2
+		end_round(winner, "TEMPO ESGOTADO!")
+
+func end_round(winner_id: int, announcement: String) -> void:
+	round_active = false
+	p1.can_move = false
+	p2.can_move = false
+	
+	if winner_id == 1:
+		p1_wins += 1
+	else:
+		p2_wins += 1
+		
+	update_round_icons()
+	
+	result_label.text = announcement
+	result_label.visible = true
+	await get_tree().create_timer(2.0).timeout
+	
+	if p1_wins >= 2:
+		end_match("JOGADOR 1 VENCEU A LUTA!")
+	elif p2_wins >= 2:
+		end_match("JOGADOR 2 VENCEU A LUTA!")
+	else:
+		current_round += 1
+		start_round()
+
+func update_round_icons() -> void:
+	p1_rounds_label.text = ("● " if p1_wins >= 1 else "○ ") + ("●" if p1_wins >= 2 else "○")
+	p2_rounds_label.text = ("● " if p2_wins >= 1 else "○ ") + ("●" if p2_wins >= 2 else "○")
+
+func end_match(final_text: String) -> void:
+	result_label.text = final_text
+	result_label.visible = true
+	await get_tree().create_timer(3.0).timeout
+	get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
+
+func apply_screen_shake(amount: float) -> void:
+	shake_strength = amount
+
+func process_camera_shake(delta: float) -> void:
+	if shake_strength > 0 and has_node("Camera2D"):
+		shake_strength = lerpf(shake_strength, 0.0, 15.0 * delta)
+		$Camera2D.offset = Vector2(
+			randf_range(-shake_strength, shake_strength),
+			randf_range(-shake_strength, shake_strength)
+		)
+	elif has_node("Camera2D"):
+		$Camera2D.offset = Vector2.ZERO

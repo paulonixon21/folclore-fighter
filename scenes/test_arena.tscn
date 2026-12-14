@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://ih8qiu7w3nsc"]
+
+[ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_egl6x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_og1mu"]
+size = Vector2(1148, 20)
+
+[node name="TestArena" type="Node2D" unique_id=395458138]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1456815066]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1790903477]
+position = Vector2(577, 635)
+shape = SubResource("RectangleShape2D_og1mu")
+
+[node name="BaseFighter" parent="." unique_id=424251490 instance=ExtResource("1_egl6x")]
+position = Vector2(603, 568)
+
+[node name="BaseFighter2" parent="." unique_id=1771913558 instance=ExtResource("1_egl6x")]
+position = Vector2(621, 570)
+player_prefix = "p2_"
