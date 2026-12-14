@@ -61,6 +61,9 @@ func start_round() -> void:
 	p1_bar.value = p1.max_hp
 	p2_bar.value = p2.max_hp
 	
+	p1_bar.value = p1.max_hp
+	p2_bar.value = p2.max_hp
+	
 	result_label.text = "ROUND " + str(current_round)
 	result_label.visible = true
 	await get_tree().create_timer(1.2).timeout
