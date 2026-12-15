@@ -4,4 +4,5 @@
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
 modulate = Color(1, 0.8165152, 0, 1)
+max_hp = 10
 walk_speed = 400.0

@@ -4,4 +4,4 @@
 
 [node name="Boto" unique_id=424251490 instance=ExtResource("1_whkvt")]
 modulate = Color(1, 0, 0.9418206, 1)
-max_hp = 50
+max_hp = 10

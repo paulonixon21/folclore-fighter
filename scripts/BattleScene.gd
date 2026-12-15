@@ -6,6 +6,9 @@ extends Node2D
 @onready var p2_rounds_label: Label = $HUD/P2RoundsLabel
 @onready var timer_label: Label = $HUD/TimerLabel
 @onready var result_label: Label = $HUD/ResultLabel
+@onready var game_over_panel: Panel = $HUD/GameOverPanel
+@onready var btn_rematch: Button = $HUD/GameOverPanel/BtnRematch
+@onready var btn_quit: Button = $HUD/GameOverPanel/BtnQuit
 
 var p1: CharacterBody2D
 var p2: CharacterBody2D
@@ -18,6 +21,9 @@ var round_active: bool = false
 var shake_strength: float = 0.0
 
 func _ready() -> void:
+	game_over_panel.visible = false
+	btn_rematch.pressed.connect(_on_rematch_pressed)
+	btn_quit.pressed.connect(_on_quit_pressed)
 	setup_stage_visual()
 	spawn_fighters()
 	update_round_icons()
@@ -40,7 +46,7 @@ func spawn_fighters() -> void:
 	p1.is_cpu = false
 	
 	p2.player_prefix = "p2_"
-	p2.is_cpu = (GameManager.current_mode == "VERSUS_CPU")
+	p2.is_cpu = (GameManager.current_mode == "VERSUS_CPU" or GameManager.current_mode == "STORY")
 	
 	add_child(p1)
 	add_child(p2)
@@ -75,6 +81,8 @@ func start_round() -> void:
 	p1.can_move = true
 	p2.can_move = true
 	round_active = true
+
+
 
 func _process(delta: float) -> void:
 	process_camera_shake(delta)
@@ -127,8 +135,25 @@ func update_round_icons() -> void:
 func end_match(final_text: String) -> void:
 	result_label.text = final_text
 	result_label.visible = true
-	await get_tree().create_timer(3.0).timeout
-	get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
+	await get_tree().create_timer(2.0).timeout
+	
+	# Se venceu no Modo História, avança direto para o diálogo pós-luta
+	if GameManager.current_mode == "STORY" and p1_wins >= 2:
+		GameManager.showing_post_battle = true
+		get_tree().change_scene_to_file("res://scenes/ui/StoryDialogue.tscn")
+	else:
+		# Se perdeu na História, ou se terminou uma luta 1v1 / vs CPU, mostra Revanche ou Voltar
+		game_over_panel.visible = true
+		btn_rematch.grab_focus()
+
+func _on_rematch_pressed() -> void:
+	get_tree().reload_current_scene()
+
+func _on_quit_pressed() -> void:
+	if GameManager.current_mode == "STORY":
+		get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn") # Confira seu caminho aqui!
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
 
 func apply_screen_shake(amount: float) -> void:
 	shake_strength = amount

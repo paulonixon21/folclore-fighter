@@ -5,6 +5,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gkmpl"]
 size = Vector2(1185, 9)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ltshs"]
+size = Vector2(37.5, 647.5)
+
 [node name="BatlleScene" type="Node2D" unique_id=395458138]
 script = ExtResource("1_ltshs")
 
@@ -64,6 +67,40 @@ offset_top = 68.0
 offset_right = 850.0
 offset_bottom = 177.0
 
+[node name="GameOverPanel" type="Panel" parent="HUD" unique_id=224651071]
+offset_left = 341.0
+offset_top = 152.0
+offset_right = 757.0
+offset_bottom = 462.0
+
+[node name="BtnRematch" type="Button" parent="HUD/GameOverPanel" unique_id=1239284601]
+layout_mode = 0
+offset_left = 134.0
+offset_top = 100.0
+offset_right = 302.0
+offset_bottom = 134.0
+text = "Revanche"
+
+[node name="BtnQuit" type="Button" parent="HUD/GameOverPanel" unique_id=1178498900]
+layout_mode = 0
+offset_left = 135.0
+offset_top = 183.0
+offset_right = 303.0
+offset_bottom = 218.0
+text = "Voltar ao Menu"
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1865988096]
 offset = Vector2(576, 324)
 anchor_mode = 0
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=1667142527]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=278910670]
+position = Vector2(-19.75, 323.25)
+shape = SubResource("RectangleShape2D_ltshs")
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=2066378623]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=342997477]
+position = Vector2(1175, 323)
+shape = SubResource("RectangleShape2D_ltshs")

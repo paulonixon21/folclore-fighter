@@ -14,4 +14,5 @@ func _on_btn_versus_p_2_pressed() -> void:
 
 
 func _on_btn_story_pressed() -> void:
-	pass # Replace with function body.
+	GameManager.current_mode = "STORY"
+	get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")

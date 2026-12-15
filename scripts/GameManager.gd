@@ -1,25 +1,10 @@
 extends Node
 
-const SAVE_PATH = "user://folclore_save.json"
-
-# Modos possíveis: "STORY", "VERSUS_CPU", "VERSUS_P2"
-var current_mode: String = "VERSUS_P2"
-var story_stage_index: int = 0
-
-# Escolhas da partida atual
+var current_mode: String = "VERSUS_P2" # "VERSUS_P2", "VERSUS_CPU", "STORY"
 var p1_character: String = "curupira"
 var p2_character: String = "caipora"
-var selected_stage: String = "res://scenes/stages/Floresta.tscn"
+var selected_stage: String = "Floresta"
 
-# Progresso de desbloqueio
-var unlocked_characters: Dictionary = {
-	"curupira": true,
-	"caipora": true,
-	"boto": true,
-	"cuca": true
-}
-
-# Mapeamento dos personagens (por enquanto todos podem apontar para o BaseFighter.tscn até você criar as cenas filhas)
 var character_scenes: Dictionary = {
 	"curupira": "res://scenes/fighters/curupira.tscn",
 	"caipora": "res://scenes/fighters/caipora.tscn",
@@ -27,29 +12,107 @@ var character_scenes: Dictionary = {
 	"cuca": "res://scenes/fighters/cuca.tscn"
 }
 
-# Sequência oficial do Modo História
-var story_sequence: Array[Dictionary] = [
-	{"opponent": "caipora", "stage": "res://scenes/stages/Floresta.tscn", "unlock": ""},
-	{"opponent": "boto",    "stage": "res://scenes/stages/BeiraRio.tscn", "unlock": "boto"},
-	{"opponent": "cuca",    "stage": "res://scenes/stages/Caverna.tscn",  "unlock": "cuca"}
+# Boto e Cuca começam bloqueados até vencer o Modo História
+var unlocked_characters: Dictionary = {
+	"curupira": true,
+	"caipora": true,
+	"boto": false,
+	"cuca": false
+}
+
+# --- Controle do Modo História ---
+var story_step: int = 0
+var showing_post_battle: bool = false
+const SAVE_PATH = "user://folclore_save.json"
+
+var story_battles: Array[Dictionary] = [
+	{
+		"opponent": "caipora",
+		"stage": "Floresta",
+		"pre_dialogue": [
+			{"speaker": "Guardião da Mata", "text": "Estranhos rastos e fogo apagado perto da aldeia... Quem está por trás disso?"},
+			{"speaker": "Protetor", "text": "Antes de seguir rumo ao rio, precisamos testar se você está pronto para o que vem pela frente!"}
+		],
+		"post_dialogue": [
+			{"speaker": "Protetor", "text": "Você luta bem! Moradores disseram que um homem elegante surgiu do rio durante a festa da vila..."},
+			{"speaker": "Guardião da Mata", "text": "O Boto Cor-de-Rosa! Ele está enfeitiçando os ribeirinhos. Vamos para a beira do rio!"}
+		]
+	},
+	{
+		"opponent": "boto",
+		"stage": "BeiraRio",
+		"pre_dialogue": [
+			{"speaker": "Boto Cor-de-Rosa", "text": "Ora, ora... Vieram estragar a minha festa na margem do rio?"},
+			{"speaker": "Guardião da Mata", "text": "Devolva a paz aos moradores da vila, Boto! Seus truques acabam aqui."},
+			{"speaker": "Boto Cor-de-Rosa", "text": "Vocês não entendem... A magia da floresta está mudando, e eu só estou do lado de quem vai vencer!"}
+		],
+		"post_dialogue": [
+			{"speaker": "Boto Cor-de-Rosa", "text": "Argh... Você é forte. Mas já é tarde demais: a Cuca já reuniu as ervas na caverna."},
+			{"speaker": "Guardião da Mata", "text": "Então ela está por trás de tudo! Vamos até o covil dela agora!"}
+		]
+	},
+	{
+		"opponent": "cuca",
+		"stage": "Caverna",
+		"pre_dialogue": [
+			{"speaker": "Cuca", "text": "Hehehe! O Boto falhou em atrasar vocês? Não importa, meu caldeirão já está fervendo!"},
+			{"speaker": "Guardião da Mata", "text": "Sua feitiçaria não vai dominar a mata, Cuca!"},
+			{"speaker": "Cuca", "text": "Venham sentir o poder das sombras da floresta!"}
+		],
+		"post_dialogue": [
+			{"speaker": "Cuca", "text": "Impossível! Minha magia... dissipada!"},
+			{"speaker": "Sistema", "text": "A paz voltou às vilas e à floresta! BOTO COR-DE-ROSA e CUCA foram desbloqueados!"}
+		]
+	}
 ]
 
 func _ready() -> void:
 	load_game()
 
-func unlock_character(char_id: String) -> void:
-	if char_id != "" and unlocked_characters.has(char_id):
-		unlocked_characters[char_id] = true
-		save_game()
+func start_story_mode(chosen_hero: String) -> void:
+	current_mode = "STORY"
+	p1_character = chosen_hero
+	showing_post_battle = false
+	prepare_current_story_battle()
+
+func continue_story_with_hero(chosen_hero: String) -> void:
+	p1_character = chosen_hero
+	showing_post_battle = false
+	prepare_current_story_battle()	
+
+func prepare_current_story_battle() -> void:
+	var battle = story_battles[story_step]
+	var opp = battle["opponent"]
+	if opp == p1_character:
+		opp = "curupira" if p1_character == "caipora" else "caipora"
+	p2_character = opp
+	selected_stage = battle["stage"]
+
+func unlock_story_rewards() -> void:
+	unlocked_characters["boto"] = true
+	unlocked_characters["cuca"] = true
+	story_step = 0
+	save_game()
 
 func save_game() -> void:
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify(unlocked_characters))
+		var save_data = {
+			"unlocked": unlocked_characters,
+			"story_step": story_step
+		}
+		file.store_string(JSON.stringify(save_data))
 
 func load_game() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file:
 		var data = JSON.parse_string(file.get_as_text())
 		if data is Dictionary:
-			unlocked_characters.merge(data, true)
+			# Compatibilidade caso exista o save antigo só com os personagens
+			if data.has("unlocked"):
+				unlocked_characters = data["unlocked"]
+				story_step = data.get("story_step", 0)
+			else:
+				unlocked_characters = data

@@ -31,7 +31,6 @@ text = "1v1 vs CPU
 
 [node name="BtnStory" type="Button" parent="VBoxContainer" unique_id=2065311543]
 layout_mode = 2
-disabled = true
 text = "Modo Historia - Em Breve
 "
 
