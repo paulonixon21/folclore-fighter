@@ -33,4 +33,12 @@ offset_bottom = 565.0
 text = "JOGAR
 "
 
+[node name="BtnSettings" type="Button" parent="." unique_id=689156205]
+layout_mode = 0
+offset_left = 1033.0
+offset_top = 19.0
+offset_right = 1144.0
+offset_bottom = 50.0
+text = "Configuração"
+
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

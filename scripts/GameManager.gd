@@ -4,6 +4,12 @@ var current_mode: String = "VERSUS_P2" # "VERSUS_P2", "VERSUS_CPU", "STORY"
 var p1_character: String = "curupira"
 var p2_character: String = "caipora"
 var selected_stage: String = "Floresta"
+var p1_use_gamepad: bool = false
+
+#settings
+const SETTINGS_PATH = "user://folclore_settings.json"
+var music_volume: float = 0.8
+var sfx_volume: float = 0.8
 
 var character_scenes: Dictionary = {
 	"curupira": "res://scenes/fighters/curupira.tscn",
@@ -68,6 +74,7 @@ var story_battles: Array[Dictionary] = [
 
 func _ready() -> void:
 	load_game()
+	load_settings()
 
 func start_story_mode(chosen_hero: String) -> void:
 	current_mode = "STORY"
@@ -116,3 +123,43 @@ func load_game() -> void:
 				story_step = data.get("story_step", 0)
 			else:
 				unlocked_characters = data
+
+func save_settings() -> void:
+	var file = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file:
+		var data = {
+			"music_volume": music_volume,
+			"sfx_volume": sfx_volume,
+			"p1_use_gamepad": p1_use_gamepad
+		}
+		file.store_string(JSON.stringify(data))
+
+func load_settings() -> void:
+	if not FileAccess.file_exists(SETTINGS_PATH):
+		apply_audio_volumes()
+		return
+	var file = FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	if file:
+		var data = JSON.parse_string(file.get_as_text())
+		if data is Dictionary:
+			music_volume = data.get("music_volume", 0.8)
+			sfx_volume = data.get("sfx_volume", 0.8)
+			p1_use_gamepad = data.get("p1_use_gamepad", false)
+	apply_audio_volumes()
+
+func apply_audio_volumes() -> void:
+	var m_idx = AudioServer.get_bus_index("Music")
+	var s_idx = AudioServer.get_bus_index("SFX")
+	if m_idx != -1:
+		AudioServer.set_bus_volume_db(m_idx, linear_to_db(music_volume))
+	if s_idx != -1:
+		AudioServer.set_bus_volume_db(s_idx, linear_to_db(sfx_volume))
+
+const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
+
+func open_settings() -> void:
+	# Evita abrir duas janelas de configuração ao mesmo tempo
+	if get_tree().root.has_node("SettingsMenu"):
+		return
+	var settings_popup = SETTINGS_SCENE.instantiate()
+	get_tree().current_scene.add_child(settings_popup)

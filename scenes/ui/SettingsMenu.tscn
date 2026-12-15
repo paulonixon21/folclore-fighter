@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://b4q3mk04ywu7b"]
+
+[ext_resource type="Script" uid="uid://6kxeiq23n4tj" path="res://scripts/settings_menu.gd" id="1_gtm51"]
+
+[node name="SettingsMenu" type="Control" unique_id=70904095]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gtm51")
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=425296950]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.71500003)
+
+[node name="Panel" type="Panel" parent="." unique_id=1838562908]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -282.0
+offset_top = 78.0
+offset_right = 264.0
+offset_bottom = 528.0
+grow_horizontal = 2
+
+[node name="TitleLabel" type="Label" parent="Panel" unique_id=59612807]
+layout_mode = 0
+offset_left = 169.0
+offset_top = 15.0
+offset_right = 382.0
+offset_bottom = 74.0
+text = "CONFIGURAÇÕES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=1314509608]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 91.0
+offset_right = 502.0
+offset_bottom = 334.0
+mouse_filter = 0
+
+[node name="MusicLabel" type="Label" parent="Panel/VBoxContainer" unique_id=1711081942]
+layout_mode = 2
+text = "Volume da Música"
+
+[node name="MusicSlider" type="HSlider" parent="Panel/VBoxContainer" unique_id=1402523844]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SFXLabel" type="Label" parent="Panel/VBoxContainer" unique_id=222540466]
+layout_mode = 2
+text = "Volume dos Efeitos"
+
+[node name="SFXSlider" type="HSlider" parent="Panel/VBoxContainer" unique_id=1644831395]
+layout_mode = 2
+max_value = 1.0
+step = 0.5
+value = 1.0
+
+[node name="InputModeLabel" type="Label" parent="Panel/VBoxContainer" unique_id=245082796]
+layout_mode = 2
+text = "Dispositivo do Jogador 1"
+
+[node name="P1DeviceOption" type="OptionButton" parent="Panel/VBoxContainer" unique_id=323914500]
+layout_mode = 2
+item_count = 2
+popup/item_0/text = "Teclado"
+popup/item_0/id = 0
+popup/item_1/text = "Controle"
+popup/item_1/id = 1
+
+[node name="RemapContainer" type="VBoxContainer" parent="Panel/VBoxContainer" unique_id=375373039]
+layout_mode = 2
+mouse_filter = 0
+
+[node name="BtnClose" type="Button" parent="Panel" unique_id=1603109502]
+layout_mode = 0
+offset_left = 214.0
+offset_top = 406.0
+offset_right = 339.0
+offset_bottom = 437.0
+text = "Salvar e Fechar"

@@ -34,6 +34,24 @@ layout_mode = 2
 text = "Modo Historia - Em Breve
 "
 
+[node name="BtnBack" type="Button" parent="." unique_id=891586468]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 21.0
+offset_right = 136.0
+offset_bottom = 62.0
+text = "Voltar
+"
+
+[node name="BtnSettings" type="Button" parent="." unique_id=991378561]
+layout_mode = 0
+offset_left = 1033.0
+offset_top = 19.0
+offset_right = 1144.0
+offset_bottom = 50.0
+text = "Configuração"
+
 [connection signal="pressed" from="VBoxContainer/BtnVersusP2" to="." method="_on_btn_versus_p_2_pressed"]
 [connection signal="pressed" from="VBoxContainer/BtnVersusCPU" to="." method="_on_btn_versus_cpu_pressed"]
 [connection signal="pressed" from="VBoxContainer/BtnStory" to="." method="_on_btn_story_pressed"]
+[connection signal="pressed" from="BtnBack" to="." method="_on_btn_back_pressed"]

@@ -13,27 +13,45 @@ script = ExtResource("1_x8mhf")
 
 [node name="GridContainer" type="GridContainer" parent="." unique_id=547480140]
 layout_mode = 1
-offset_left = 326.0
-offset_top = 159.0
-offset_right = 656.0
-offset_bottom = 395.0
+offset_left = 430.0
+offset_top = 181.0
+offset_right = 637.0
+offset_bottom = 465.0
 columns = 2
 
 [node name="BtnCurupira" type="Button" parent="GridContainer" unique_id=90860797]
+custom_minimum_size = Vector2(100, 140)
 layout_mode = 2
 
 [node name="BtnCaipora" type="Button" parent="GridContainer" unique_id=1855440507]
+custom_minimum_size = Vector2(100, 140)
 layout_mode = 2
 
 [node name="BtnBoto" type="Button" parent="GridContainer" unique_id=1751436278]
+custom_minimum_size = Vector2(100, 140)
 layout_mode = 2
 
 [node name="BtnCuca" type="Button" parent="GridContainer" unique_id=1881776826]
+custom_minimum_size = Vector2(100, 140)
 layout_mode = 2
 
 [node name="StatusLabel" type="Label" parent="." unique_id=1330857985]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-text = "Jogador 1: Escolha seu lutador
+offset_left = 402.0
+offset_top = 95.0
+offset_right = 664.0
+offset_bottom = 159.0
+text = "Jogador 1: Escolha seu lutador"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnBack" type="Button" parent="." unique_id=607825428]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 21.0
+offset_right = 136.0
+offset_bottom = 62.0
+text = "Voltar
 "
+
+[connection signal="pressed" from="BtnBack" to="." method="_on_btn_back_pressed"]

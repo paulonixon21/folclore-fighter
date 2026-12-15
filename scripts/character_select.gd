@@ -3,6 +3,14 @@ extends Control
 @onready var status_label: Label = $StatusLabel
 var selecting_p1: bool = true
 
+func _on_btn_back_pressed() -> void:
+	if GameManager.current_mode != "STORY" and not selecting_p1:
+		selecting_p1 = true
+		status_label.text = "JOGADOR 1: ESCOLHA SEU LUTADOR"
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/ModeSelect.tscn")
+
+
 func _ready() -> void:
 	if GameManager.current_mode == "STORY":
 		status_label.text = "MODO HISTÓRIA: ESCOLHA SEU HERÓI"

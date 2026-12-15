@@ -9,6 +9,12 @@ extends Node2D
 @onready var game_over_panel: Panel = $HUD/GameOverPanel
 @onready var btn_rematch: Button = $HUD/GameOverPanel/BtnRematch
 @onready var btn_quit: Button = $HUD/GameOverPanel/BtnQuit
+@onready var pause_panel: Panel = $HUD/PausePanel
+@onready var btn_resume: Button = $HUD/PausePanel/BtnResume
+@onready var btn_quit_match: Button = $HUD/PausePanel/BtnQuitMatch
+@onready var btn_settings_pause: Button = $HUD/PausePanel/BtnSettingsPause
+
+const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
 
 var p1: CharacterBody2D
 var p2: CharacterBody2D
@@ -24,6 +30,10 @@ func _ready() -> void:
 	game_over_panel.visible = false
 	btn_rematch.pressed.connect(_on_rematch_pressed)
 	btn_quit.pressed.connect(_on_quit_pressed)
+	pause_panel.visible = false
+	btn_resume.pressed.connect(_on_resume_pressed)
+	btn_quit_match.pressed.connect(_on_quit_match_pressed)
+	btn_settings_pause.pressed.connect(_on_settings_pause_pressed)
 	setup_stage_visual()
 	spawn_fighters()
 	update_round_icons()
@@ -167,3 +177,27 @@ func process_camera_shake(delta: float) -> void:
 		)
 	elif has_node("Camera2D"):
 		$Camera2D.offset = Vector2.ZERO
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Abre/fecha a pausa com ESC ou Start do controle (ui_cancel)
+	if event.is_action_pressed("ui_cancel") and round_active:
+		toggle_pause()
+
+func toggle_pause() -> void:
+	var is_paused = not get_tree().paused
+	get_tree().paused = is_paused
+	pause_panel.visible = is_paused
+	if is_paused:
+		btn_resume.grab_focus()
+
+func _on_resume_pressed() -> void:
+	toggle_pause()
+
+func _on_quit_match_pressed() -> void:
+	# IMPORTANTE: Sempre despausar a árvore antes de trocar de cena!
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
+
+func _on_settings_pause_pressed() -> void:
+	var settings_popup = SETTINGS_SCENE.instantiate()
+	$HUD.add_child(settings_popup)

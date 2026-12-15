@@ -89,6 +89,47 @@ offset_right = 303.0
 offset_bottom = 218.0
 text = "Voltar ao Menu"
 
+[node name="PausePanel" type="Panel" parent="HUD" unique_id=883491941]
+process_mode = 2
+offset_left = 344.0
+offset_top = 155.0
+offset_right = 756.0
+offset_bottom = 459.0
+
+[node name="BtnResume" type="Button" parent="HUD/PausePanel" unique_id=512049843]
+layout_mode = 0
+offset_left = 171.0
+offset_top = 103.0
+offset_right = 257.0
+offset_bottom = 134.0
+text = "Continuar"
+
+[node name="BtnQuitMatch" type="Button" parent="HUD/PausePanel" unique_id=522187891]
+layout_mode = 0
+offset_left = 133.0
+offset_top = 187.0
+offset_right = 290.0
+offset_bottom = 218.0
+text = "Voltar para o Menu"
+
+[node name="Label" type="Label" parent="HUD/PausePanel" unique_id=681026182]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 24.0
+offset_right = 325.0
+offset_bottom = 71.0
+text = "JOGO PAUSADO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnSettingsPause" type="Button" parent="HUD/PausePanel" unique_id=205500281]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 144.0
+offset_right = 269.0
+offset_bottom = 175.0
+text = "Configurações"
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1865988096]
 offset = Vector2(576, 324)
 anchor_mode = 0

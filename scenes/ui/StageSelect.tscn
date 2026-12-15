@@ -13,16 +13,31 @@ script = ExtResource("1_y6wgd")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=162578600]
 layout_mode = 0
-offset_left = 490.0
-offset_top = 279.0
-offset_right = 530.0
-offset_bottom = 319.0
+offset_left = 429.0
+offset_top = 295.0
+offset_right = 755.0
+offset_bottom = 425.0
+alignment = 1
 
 [node name="BtnFloresta" type="Button" parent="HBoxContainer" unique_id=1300027289]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
 [node name="BtnBeiraRio" type="Button" parent="HBoxContainer" unique_id=1407139973]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
 [node name="BtnCaverna" type="Button" parent="HBoxContainer" unique_id=1908959420]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
+
+[node name="BtnBack" type="Button" parent="." unique_id=212618665]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 21.0
+offset_right = 136.0
+offset_bottom = 62.0
+text = "Voltar
+"
+
+[connection signal="pressed" from="BtnBack" to="." method="_on_btn_back_pressed"]
