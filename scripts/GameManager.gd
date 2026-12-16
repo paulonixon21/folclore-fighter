@@ -4,12 +4,14 @@ var current_mode: String = "VERSUS_P2" # "VERSUS_P2", "VERSUS_CPU", "STORY"
 var p1_character: String = "curupira"
 var p2_character: String = "caipora"
 var selected_stage: String = "Floresta"
-var p1_use_gamepad: bool = false
+
 
 #settings
 const SETTINGS_PATH = "user://folclore_settings.json"
 var music_volume: float = 0.8
 var sfx_volume: float = 0.8
+var p1_use_gamepad: bool = false
+var p2_use_gamepad: bool = false
 
 var character_scenes: Dictionary = {
 	"curupira": "res://scenes/fighters/curupira.tscn",
@@ -76,6 +78,27 @@ func _ready() -> void:
 	load_game()
 	load_settings()
 
+func setup_ui_navigation_keys() -> void:
+	# Permite navegar e confirmar botões em TODAS as telas com W/A/S/D + J ou Setas + Enter/Num1
+	var ui_bindings: Dictionary = {
+		"ui_up": [KEY_W, KEY_UP],
+		"ui_down": [KEY_S, KEY_DOWN],
+		"ui_left": [KEY_A, KEY_LEFT],
+		"ui_right": [KEY_D, KEY_RIGHT],
+		"ui_accept": [KEY_J, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_KP_1]
+	}
+	for ui_action in ui_bindings.keys():
+		for keycode in ui_bindings[ui_action]:
+			var already_has := false
+			for ev in InputMap.action_get_events(ui_action):
+				if ev is InputEventKey and ev.physical_keycode == keycode:
+					already_has = true
+					break
+			if not already_has:
+				var new_ev = InputEventKey.new()
+				new_ev.physical_keycode = keycode
+				InputMap.action_add_event(ui_action, new_ev)
+
 func start_story_mode(chosen_hero: String) -> void:
 	current_mode = "STORY"
 	p1_character = chosen_hero
@@ -130,7 +153,8 @@ func save_settings() -> void:
 		var data = {
 			"music_volume": music_volume,
 			"sfx_volume": sfx_volume,
-			"p1_use_gamepad": p1_use_gamepad
+			"p1_use_gamepad": p1_use_gamepad,
+			"p2_use_gamepad": p2_use_gamepad
 		}
 		file.store_string(JSON.stringify(data))
 
@@ -145,6 +169,7 @@ func load_settings() -> void:
 			music_volume = data.get("music_volume", 0.8)
 			sfx_volume = data.get("sfx_volume", 0.8)
 			p1_use_gamepad = data.get("p1_use_gamepad", false)
+			p2_use_gamepad = data.get("p2_use_gamepad", false)
 	apply_audio_volumes()
 
 func apply_audio_volumes() -> void:

@@ -20,14 +20,14 @@ offset_bottom = 677.0
 [node name="Floor" type="StaticBody2D" parent="." unique_id=924549842]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=1757625350]
-position = Vector2(582.5, 643.5)
+position = Vector2(580, 640)
 shape = SubResource("RectangleShape2D_gkmpl")
 
 [node name="SpawnP1" type="Marker2D" parent="." unique_id=434917637]
-position = Vector2(144, 598)
+position = Vector2(144, 625)
 
 [node name="SpawnP2" type="Marker2D" parent="." unique_id=1558263319]
-position = Vector2(1013, 603)
+position = Vector2(1013, 625)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1480233690]
 
@@ -45,27 +45,35 @@ offset_bottom = 31.0
 
 [node name="TimerLabel" type="Label" parent="HUD" unique_id=111348105]
 offset_left = 513.0
-offset_top = 5.0
+offset_top = 6.0
 offset_right = 594.0
 offset_bottom = 31.0
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="P1RoundsLabel" type="Label" parent="HUD" unique_id=486406410]
-offset_left = 463.0
-offset_top = 7.0
-offset_right = 511.0
-offset_bottom = 34.0
+offset_left = 461.0
+offset_top = 6.0
+offset_right = 506.0
+offset_bottom = 31.0
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="P2RoundsLabel" type="Label" parent="HUD" unique_id=1006375708]
-offset_left = 612.0
-offset_top = 7.0
-offset_right = 652.0
-offset_bottom = 30.0
+offset_left = 606.0
+offset_top = 6.0
+offset_right = 651.0
+offset_bottom = 31.0
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ResultLabel" type="Label" parent="HUD" unique_id=876353386]
 offset_left = 249.0
 offset_top = 68.0
 offset_right = 850.0
 offset_bottom = 177.0
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GameOverPanel" type="Panel" parent="HUD" unique_id=224651071]
 offset_left = 341.0
@@ -137,11 +145,11 @@ anchor_mode = 0
 [node name="LeftWall" type="StaticBody2D" parent="." unique_id=1667142527]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=278910670]
-position = Vector2(-19.75, 323.25)
+position = Vector2(-16, 325)
 shape = SubResource("RectangleShape2D_ltshs")
 
 [node name="RightWall" type="StaticBody2D" parent="." unique_id=2066378623]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=342997477]
-position = Vector2(1175, 323)
+position = Vector2(1168, 324)
 shape = SubResource("RectangleShape2D_ltshs")

@@ -15,6 +15,7 @@ extends Node2D
 @onready var btn_settings_pause: Button = $HUD/PausePanel/BtnSettingsPause
 
 const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
+const DIALOGUE_SCENE = preload("res://scenes/ui/StoryDialogue.tscn")
 
 var p1: CharacterBody2D
 var p2: CharacterBody2D
@@ -34,9 +35,14 @@ func _ready() -> void:
 	btn_resume.pressed.connect(_on_resume_pressed)
 	btn_quit_match.pressed.connect(_on_quit_match_pressed)
 	btn_settings_pause.pressed.connect(_on_settings_pause_pressed)
+	
 	setup_stage_visual()
 	spawn_fighters()
 	update_round_icons()
+	
+	if GameManager.current_mode == "STORY":
+		await play_story_intro()
+		
 	start_round()
 
 func setup_stage_visual() -> void:
@@ -51,7 +57,7 @@ func spawn_fighters() -> void:
 	
 	p1 = p1_scene.instantiate()
 	p2 = p2_scene.instantiate()
-	
+
 	p1.player_prefix = "p1_"
 	p1.is_cpu = false
 	
@@ -64,6 +70,47 @@ func spawn_fighters() -> void:
 	p1.opponent = p2
 	p2.opponent = p1
 
+func play_story_intro() -> void:
+	round_active = false
+	p1.can_move = false
+	p2.can_move = false
+	result_label.visible = false
+	
+	p1.set_physics_process(false)
+	p2.set_physics_process(false)
+
+	var target_p1: Vector2 = $SpawnP1.global_position
+	var target_p2: Vector2 = $SpawnP2.global_position
+	
+	# Posiciona fora das bordas esquerda e direita na altura do chão
+	p1.reset_fighter(Vector2(target_p1.x - 500.0, target_p1.y))
+	p2.reset_fighter(Vector2(target_p2.x + 500.0, target_p2.y))
+	
+	p1.facing_dir = 1
+	p1.visuals.scale.x = 1
+	p2.facing_dir = -1
+	p2.visuals.scale.x = -1
+
+	p1_bar.max_value = p1.max_hp
+	p2_bar.max_value = p2.max_hp
+	p1_bar.value = p1.max_hp
+	p2_bar.value = p2.max_hp
+	
+	# Caminham das bordas até as posições de origem
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(p1, "global_position:x", target_p1.x, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(p2, "global_position:x", target_p2.x, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	
+	p1.set_physics_process(true)
+	p2.set_physics_process(true)
+	
+	# Abre o diálogo pré-luta com os personagens frente a frente na arena
+	GameManager.showing_post_battle = false
+	var dialogue_ui = DIALOGUE_SCENE.instantiate()
+	$HUD.add_child(dialogue_ui)
+	await dialogue_ui.dialogue_finished
+
 func start_round() -> void:
 	round_active = false
 	time_left = 99.0
@@ -73,9 +120,6 @@ func start_round() -> void:
 	p2.can_move = false
 	p1.reset_fighter($SpawnP1.global_position)
 	p2.reset_fighter($SpawnP2.global_position)
-	
-	p1_bar.value = p1.max_hp
-	p2_bar.value = p2.max_hp
 	
 	p1_bar.value = p1.max_hp
 	p2_bar.value = p2.max_hp
@@ -91,8 +135,6 @@ func start_round() -> void:
 	p1.can_move = true
 	p2.can_move = true
 	round_active = true
-
-
 
 func _process(delta: float) -> void:
 	process_camera_shake(delta)
@@ -146,13 +188,25 @@ func end_match(final_text: String) -> void:
 	result_label.text = final_text
 	result_label.visible = true
 	await get_tree().create_timer(2.0).timeout
+	result_label.visible = false
 	
-	# Se venceu no Modo História, avança direto para o diálogo pós-luta
+	# Se venceu no Modo História, mostra o diálogo pós-luta na própria arena
 	if GameManager.current_mode == "STORY" and p1_wins >= 2:
 		GameManager.showing_post_battle = true
-		get_tree().change_scene_to_file("res://scenes/ui/StoryDialogue.tscn")
+		var dialogue_ui = DIALOGUE_SCENE.instantiate()
+		$HUD.add_child(dialogue_ui)
+		await dialogue_ui.dialogue_finished
+		
+		GameManager.showing_post_battle = false
+		GameManager.story_step += 1
+		
+		if GameManager.story_step < GameManager.story_battles.size():
+			GameManager.save_game()
+			get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
+		else:
+			GameManager.unlock_story_rewards()
+			get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
 	else:
-		# Se perdeu na História, ou se terminou uma luta 1v1 / vs CPU, mostra Revanche ou Voltar
 		game_over_panel.visible = true
 		btn_rematch.grab_focus()
 
@@ -161,7 +215,7 @@ func _on_rematch_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	if GameManager.current_mode == "STORY":
-		get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn") # Confira seu caminho aqui!
+		get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
 
@@ -179,7 +233,6 @@ func process_camera_shake(delta: float) -> void:
 		$Camera2D.offset = Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Abre/fecha a pausa com ESC ou Start do controle (ui_cancel)
 	if event.is_action_pressed("ui_cancel") and round_active:
 		toggle_pause()
 
@@ -194,7 +247,6 @@ func _on_resume_pressed() -> void:
 	toggle_pause()
 
 func _on_quit_match_pressed() -> void:
-	# IMPORTANTE: Sempre despausar a árvore antes de trocar de cena!
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
 
