@@ -150,8 +150,23 @@ func create_player_column(player_num: int, title: String, title_color: Color) ->
 	return col
 
 func format_event_name(ev: InputEvent) -> String:
-	# Deixa mais limpo tirando o sufixo " - Physical"
+	if ev is InputEventJoypadButton:
+		match ev.button_index:
+			JOY_BUTTON_A: return "Botão A / Cruz"
+			JOY_BUTTON_B: return "Botão B / Círculo"
+			JOY_BUTTON_X: return "Botão X / Quadrado"
+			JOY_BUTTON_Y: return "Botão Y / Triângulo"
+			JOY_BUTTON_DPAD_UP: return "D-Pad Cima"
+			JOY_BUTTON_DPAD_DOWN: return "D-Pad Baixo"
+			JOY_BUTTON_DPAD_LEFT: return "D-Pad Esquerda"
+			JOY_BUTTON_DPAD_RIGHT: return "D-Pad Direita"
+			JOY_BUTTON_LEFT_SHOULDER: return "LB / L1"
+			JOY_BUTTON_RIGHT_SHOULDER: return "RB / R2"
+			_: return "Botão " + str(ev.button_index)
+	elif ev is InputEventJoypadMotion:
+		return "Analógico"
 	return ev.as_text().replace(" (Physical)", "").replace(" - Physical", "")
+
 
 func _on_music_changed(val: float) -> void:
 	GameManager.music_volume = val
@@ -167,8 +182,10 @@ func _on_device_changed(index: int, player_num: int) -> void:
 		GameManager.p1_use_gamepad = use_pad
 	else:
 		GameManager.p2_use_gamepad = use_pad
-	apply_device_preset(player_num, use_pad)
+	GameManager.apply_saved_input_devices()
 	build_remap_columns()
+
+
 
 func apply_device_preset(player_num: int, use_gamepad: bool) -> void:
 	var prefix = "p1_" if player_num == 1 else "p2_"
@@ -217,19 +234,29 @@ func _start_listening(action: String, btn: Button) -> void:
 	waiting_for_action = action
 	waiting_button = btn
 	btn.text = "Pressione tecla..."
+	# Libera o foco do botão para Enter/Espaço/J não reativarem o clique durante a captura
+	btn.release_focus()
 
 func _input(event: InputEvent) -> void:
 	if waiting_for_action == "":
 		return
 		
-	if (event is InputEventKey and event.pressed) or (event is InputEventJoypadButton and event.pressed):
+	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventJoypadButton and event.pressed):
+		var vp = get_viewport()
+		if vp:
+			vp.set_input_as_handled()
 		InputMap.action_erase_events(waiting_for_action)
 		InputMap.action_add_event(waiting_for_action, event)
-		waiting_button.text = format_event_name(event)
+		if is_instance_valid(waiting_button):
+			waiting_button.text = format_event_name(event)
+			waiting_button.grab_focus()
 		waiting_for_action = ""
 		waiting_button = null
-		get_viewport().set_input_as_handled()
 
 func _on_close_pressed() -> void:
 	GameManager.save_settings()
+	# Se foi aberto a partir do PausePanel na BattleScene, devolve o foco ao BtnResume
+	var parent = get_parent()
+	if parent and parent.has_node("PausePanel/BtnResume"):
+		parent.get_node("PausePanel/BtnResume").grab_focus()
 	queue_free()

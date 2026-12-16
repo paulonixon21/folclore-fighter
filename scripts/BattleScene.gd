@@ -70,6 +70,11 @@ func spawn_fighters() -> void:
 	p1.opponent = p2
 	p2.opponent = p1
 
+	p1_bar.max_value = p1.max_hp
+	p2_bar.max_value = p2.max_hp
+	p1_bar.value = p1.max_hp
+	p2_bar.value = p2.max_hp
+
 func play_story_intro() -> void:
 	round_active = false
 	p1.can_move = false
@@ -90,11 +95,6 @@ func play_story_intro() -> void:
 	p1.visuals.scale.x = 1
 	p2.facing_dir = -1
 	p2.visuals.scale.x = -1
-
-	p1_bar.max_value = p1.max_hp
-	p2_bar.max_value = p2.max_hp
-	p1_bar.value = p1.max_hp
-	p2_bar.value = p2.max_hp
 	
 	# Caminham das bordas até as posições de origem
 	var tween = create_tween().set_parallel(true)

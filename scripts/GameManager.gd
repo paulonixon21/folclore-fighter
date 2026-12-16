@@ -1,18 +1,21 @@
 extends Node
 
+const SAVE_PATH = "user://folclore_save.json"
+const SETTINGS_PATH = "user://folclore_settings.json"
+const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
+
 var current_mode: String = "VERSUS_P2" # "VERSUS_P2", "VERSUS_CPU", "STORY"
 var p1_character: String = "curupira"
 var p2_character: String = "caipora"
 var selected_stage: String = "Floresta"
 
-
-#settings
-const SETTINGS_PATH = "user://folclore_settings.json"
+# --- Configurações ---
 var music_volume: float = 0.8
 var sfx_volume: float = 0.8
 var p1_use_gamepad: bool = false
 var p2_use_gamepad: bool = false
 
+# --- Personagens ---
 var character_scenes: Dictionary = {
 	"curupira": "res://scenes/fighters/curupira.tscn",
 	"caipora": "res://scenes/fighters/caipora.tscn",
@@ -20,7 +23,6 @@ var character_scenes: Dictionary = {
 	"cuca": "res://scenes/fighters/cuca.tscn"
 }
 
-# Boto e Cuca começam bloqueados até vencer o Modo História
 var unlocked_characters: Dictionary = {
 	"curupira": true,
 	"caipora": true,
@@ -31,7 +33,6 @@ var unlocked_characters: Dictionary = {
 # --- Controle do Modo História ---
 var story_step: int = 0
 var showing_post_battle: bool = false
-const SAVE_PATH = "user://folclore_save.json"
 
 var story_battles: Array[Dictionary] = [
 	{
@@ -75,30 +76,34 @@ var story_battles: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
 	load_settings()
 
-func setup_ui_navigation_keys() -> void:
-	# Permite navegar e confirmar botões em TODAS as telas com W/A/S/D + J ou Setas + Enter/Num1
-	var ui_bindings: Dictionary = {
-		"ui_up": [KEY_W, KEY_UP],
-		"ui_down": [KEY_S, KEY_DOWN],
-		"ui_left": [KEY_A, KEY_LEFT],
-		"ui_right": [KEY_D, KEY_RIGHT],
-		"ui_accept": [KEY_J, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_KP_1]
-	}
-	for ui_action in ui_bindings.keys():
-		for keycode in ui_bindings[ui_action]:
-			var already_has := false
-			for ev in InputMap.action_get_events(ui_action):
-				if ev is InputEventKey and ev.physical_keycode == keycode:
-					already_has = true
-					break
-			if not already_has:
-				var new_ev = InputEventKey.new()
-				new_ev.physical_keycode = keycode
-				InputMap.action_add_event(ui_action, new_ev)
+func _process(_delta: float) -> void:
+	# Mantém sempre um botão focado nas telas de UI para navegação por teclado/controle
+	var vp = get_viewport()
+	if not vp:
+		return
+	if vp.gui_get_focus_owner() == null:
+		var root = get_tree().current_scene
+		if root:
+			var first_btn = _find_first_focusable(root)
+			if first_btn:
+				first_btn.grab_focus()
 
+func _find_first_focusable(node: Node) -> Control:
+	if node is Control and node.visible and node.focus_mode != Control.FOCUS_NONE:
+		if node is BaseButton or node is Slider:
+			if not (node is BaseButton and node.disabled):
+				return node
+	for child in node.get_children():
+		var found = _find_first_focusable(child)
+		if found:
+			return found
+	return null
+
+# --- Modo História ---
 func start_story_mode(chosen_hero: String) -> void:
 	current_mode = "STORY"
 	p1_character = chosen_hero
@@ -108,7 +113,7 @@ func start_story_mode(chosen_hero: String) -> void:
 func continue_story_with_hero(chosen_hero: String) -> void:
 	p1_character = chosen_hero
 	showing_post_battle = false
-	prepare_current_story_battle()	
+	prepare_current_story_battle()
 
 func prepare_current_story_battle() -> void:
 	var battle = story_battles[story_step]
@@ -124,6 +129,7 @@ func unlock_story_rewards() -> void:
 	story_step = 0
 	save_game()
 
+# --- Save / Load Progresso ---
 func save_game() -> void:
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -140,13 +146,13 @@ func load_game() -> void:
 	if file:
 		var data = JSON.parse_string(file.get_as_text())
 		if data is Dictionary:
-			# Compatibilidade caso exista o save antigo só com os personagens
 			if data.has("unlocked"):
 				unlocked_characters = data["unlocked"]
 				story_step = data.get("story_step", 0)
 			else:
 				unlocked_characters = data
 
+# --- Save / Load Configurações ---
 func save_settings() -> void:
 	var file = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file:
@@ -159,18 +165,17 @@ func save_settings() -> void:
 		file.store_string(JSON.stringify(data))
 
 func load_settings() -> void:
-	if not FileAccess.file_exists(SETTINGS_PATH):
-		apply_audio_volumes()
-		return
-	var file = FileAccess.open(SETTINGS_PATH, FileAccess.READ)
-	if file:
-		var data = JSON.parse_string(file.get_as_text())
-		if data is Dictionary:
-			music_volume = data.get("music_volume", 0.8)
-			sfx_volume = data.get("sfx_volume", 0.8)
-			p1_use_gamepad = data.get("p1_use_gamepad", false)
-			p2_use_gamepad = data.get("p2_use_gamepad", false)
+	if FileAccess.file_exists(SETTINGS_PATH):
+		var file = FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+		if file:
+			var data = JSON.parse_string(file.get_as_text())
+			if data is Dictionary:
+				music_volume = data.get("music_volume", 0.8)
+				sfx_volume = data.get("sfx_volume", 0.8)
+				p1_use_gamepad = data.get("p1_use_gamepad", false)
+				p2_use_gamepad = data.get("p2_use_gamepad", false)
 	apply_audio_volumes()
+	apply_saved_input_devices()
 
 func apply_audio_volumes() -> void:
 	var m_idx = AudioServer.get_bus_index("Music")
@@ -180,10 +185,77 @@ func apply_audio_volumes() -> void:
 	if s_idx != -1:
 		AudioServer.set_bus_volume_db(s_idx, linear_to_db(sfx_volume))
 
-const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
+func apply_saved_input_devices() -> void:
+	# Reaplica o preset salvo de P1 e P2 assim que o jogo abre
+	apply_player_device(1, p1_use_gamepad)
+	apply_player_device(2, p2_use_gamepad)
+
+func apply_player_device(player_num: int, use_gamepad: bool) -> void:
+	var prefix := "p1_" if player_num == 1 else "p2_"
+	var actions := ["left", "right", "up", "down", "punch", "kick", "special"]
+	for act in actions:
+		InputMap.action_erase_events(prefix + act)
+
+	if use_gamepad:
+		# Se só um jogador usa controle, ele pega o controle 0; se os dois usam, P1=0 e P2=1
+		var device_id := 0
+		if player_num == 2 and p1_use_gamepad:
+			device_id = 1
+
+		_add_joy_btn(prefix + "left", JOY_BUTTON_DPAD_LEFT, device_id)
+		_add_joy_btn(prefix + "right", JOY_BUTTON_DPAD_RIGHT, device_id)
+		_add_joy_btn(prefix + "up", JOY_BUTTON_DPAD_UP, device_id)
+		_add_joy_btn(prefix + "down", JOY_BUTTON_DPAD_DOWN, device_id)
+
+		InputMap.action_set_deadzone(prefix + "left", 0.4)
+		InputMap.action_set_deadzone(prefix + "right", 0.4)
+		InputMap.action_set_deadzone(prefix + "up", 0.5)
+		InputMap.action_set_deadzone(prefix + "down", 0.5)
+		_add_joy_axis(prefix + "left", JOY_AXIS_LEFT_X, -1.0, device_id)
+		_add_joy_axis(prefix + "right", JOY_AXIS_LEFT_X, 1.0, device_id)
+		_add_joy_axis(prefix + "up", JOY_AXIS_LEFT_Y, -1.0, device_id)
+		_add_joy_axis(prefix + "down", JOY_AXIS_LEFT_Y, 1.0, device_id)
+
+		_add_joy_btn(prefix + "punch", JOY_BUTTON_X, device_id)
+		_add_joy_btn(prefix + "kick", JOY_BUTTON_Y, device_id)
+		_add_joy_btn(prefix + "special", JOY_BUTTON_B, device_id)
+	else:
+		if player_num == 1:
+			_add_key("p1_left", KEY_A)
+			_add_key("p1_right", KEY_D)
+			_add_key("p1_up", KEY_W)
+			_add_key("p1_down", KEY_S)
+			_add_key("p1_punch", KEY_J)
+			_add_key("p1_kick", KEY_K)
+			_add_key("p1_special", KEY_L)
+		else:
+			_add_key("p2_left", KEY_LEFT)
+			_add_key("p2_right", KEY_RIGHT)
+			_add_key("p2_up", KEY_UP)
+			_add_key("p2_down", KEY_DOWN)
+			_add_key("p2_punch", KEY_KP_1)
+			_add_key("p2_kick", KEY_KP_2)
+			_add_key("p2_special", KEY_KP_3)
+
+func _add_key(action: String, keycode: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = keycode
+	InputMap.action_add_event(action, ev)
+
+func _add_joy_btn(action: String, btn: JoyButton, device_id: int) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = btn
+	ev.device = device_id
+	InputMap.action_add_event(action, ev)
+
+func _add_joy_axis(action: String, axis: JoyAxis, val: float, device_id: int) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = axis
+	ev.axis_value = val
+	ev.device = device_id
+	InputMap.action_add_event(action, ev)	
 
 func open_settings() -> void:
-	# Evita abrir duas janelas de configuração ao mesmo tempo
 	if get_tree().root.has_node("SettingsMenu"):
 		return
 	var settings_popup = SETTINGS_SCENE.instantiate()

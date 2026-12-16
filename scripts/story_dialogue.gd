@@ -33,8 +33,10 @@ func show_current_line() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("p1_punch"):
+		var vp = get_viewport()
+		if vp:
+			vp.set_input_as_handled()
 		_on_next_pressed()
-		get_viewport().set_input_as_handled()
 
 func _on_next_pressed() -> void:
 	current_line_index += 1
