@@ -4,7 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://c7bo7nj3bcsty" path="res://assets/sprites/caipora/caipora_base.png" id="2_caipora"]
 
 [node name="Caipora" unique_id=424251490 instance=ExtResource("1_qgy6s")]
-max_hp = 300
+max_hp = 220
+walk_speed = 300.0
+damage_multiplier = 0.9
 
-[node name="Sprite2D" parent="Visuals" index="0"]
+[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 texture = ExtResource("2_caipora")
