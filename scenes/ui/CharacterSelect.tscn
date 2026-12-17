@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://bidhhhvlx8dqf"]
 
 [ext_resource type="Script" uid="uid://mdpx836s1ppr" path="res://scripts/character_select.gd" id="1_x8mhf"]
+[ext_resource type="Texture2D" uid="uid://rnyf6s17asaa" path="res://assets/portraits/curupira.png" id="2_curupira"]
+[ext_resource type="Texture2D" uid="uid://o4jhg0yha8ok" path="res://assets/portraits/caipora.png" id="3_caipora"]
+[ext_resource type="Texture2D" uid="uid://c5gq1j6ndo523" path="res://assets/portraits/boto.png" id="4_boto"]
+[ext_resource type="Texture2D" uid="uid://dugc7kikjxsep" path="res://assets/portraits/cuca.png" id="5_cuca"]
 
 [node name="CharacterSelect" type="Control" unique_id=40360603]
 layout_mode = 3
@@ -13,34 +17,164 @@ script = ExtResource("1_x8mhf")
 
 [node name="GridContainer" type="GridContainer" parent="." unique_id=547480140]
 layout_mode = 1
-offset_left = 430.0
-offset_top = 181.0
-offset_right = 637.0
-offset_bottom = 465.0
+offset_left = 420.0
+offset_top = 165.0
+offset_right = 732.0
+offset_bottom = 533.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
 columns = 2
 
 [node name="BtnCurupira" type="Button" parent="GridContainer" unique_id=90860797]
-custom_minimum_size = Vector2(100, 140)
+custom_minimum_size = Vector2(148, 176)
 layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="GridContainer/BtnCurupira"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_curupira")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="GridContainer/BtnCurupira"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+text = "CURUPIRA"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BtnCaipora" type="Button" parent="GridContainer" unique_id=1855440507]
-custom_minimum_size = Vector2(100, 140)
+custom_minimum_size = Vector2(148, 176)
 layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="GridContainer/BtnCaipora"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_caipora")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="GridContainer/BtnCaipora"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+text = "CAIPORA"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BtnBoto" type="Button" parent="GridContainer" unique_id=1751436278]
-custom_minimum_size = Vector2(100, 140)
+custom_minimum_size = Vector2(148, 176)
 layout_mode = 2
 
+[node name="Portrait" type="TextureRect" parent="GridContainer/BtnBoto"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_boto")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="GridContainer/BtnBoto"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+text = "BOTO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="BtnCuca" type="Button" parent="GridContainer" unique_id=1881776826]
-custom_minimum_size = Vector2(100, 140)
+custom_minimum_size = Vector2(148, 176)
 layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="GridContainer/BtnCuca"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_cuca")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="GridContainer/BtnCuca"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+text = "CUCA"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="." unique_id=1330857985]
 layout_mode = 0
-offset_left = 402.0
-offset_top = 95.0
-offset_right = 664.0
-offset_bottom = 159.0
+offset_left = 276.0
+offset_top = 80.0
+offset_right = 876.0
+offset_bottom = 144.0
 text = "Jogador 1: Escolha seu lutador"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -44,6 +44,11 @@ func _ready() -> void:
 	# Bloqueia Boto e Cuca caso ainda não tenham sido desbloqueados
 	buttons[2].disabled = not GameManager.unlocked_characters.get("boto", false)
 	buttons[3].disabled = not GameManager.unlocked_characters.get("cuca", false)
+
+	for btn in buttons:
+		var portrait := btn.get_node_or_null("Portrait") as CanvasItem
+		if portrait:
+			portrait.modulate = Color(0.22, 0.22, 0.28, 1.0) if btn.disabled else Color.WHITE
 	
 	update_status_text()
 	redraw_all_borders()

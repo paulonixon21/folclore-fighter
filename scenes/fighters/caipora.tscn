@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://xmgfiqqsqrk"]
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_qgy6s"]
+[ext_resource type="Texture2D" uid="uid://c7bo7nj3bcsty" path="res://assets/sprites/caipora/caipora_base.png" id="2_caipora"]
 
 [node name="Caipora" unique_id=424251490 instance=ExtResource("1_qgy6s")]
-modulate = Color(1, 0, 0.035351753, 1)
 max_hp = 300
+
+[node name="Sprite2D" parent="Visuals" index="0"]
+texture = ExtResource("2_caipora")

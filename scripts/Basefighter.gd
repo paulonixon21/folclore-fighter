@@ -12,6 +12,17 @@ class_name BaseFighter
 @export var gravity: float = 1600.0
 
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
+
+const STATE_TO_ANIM := {
+	State.IDLE: "idle",
+	State.WALK: "walk",
+	State.JUMP: "jump",
+	State.CROUCH: "crouch",
+	State.BLOCK: "block",
+	State.HITSTUN: "hitstun",
+	State.KO: "ko",
+}
+
 var current_state: State = State.IDLE
 var current_hp: int
 var opponent: BaseFighter = null
@@ -28,6 +39,8 @@ func _ready() -> void:
 	current_hp = max_hp
 	hitbox.monitoring = false
 	hitbox.area_entered.connect(_on_hitbox_area_entered)
+	anim.animation_finished.connect(_on_animation_finished)
+	update_animation()
 
 func _physics_process(delta: float) -> void:
 	apply_gravity(delta)
@@ -42,6 +55,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = 0
 	move_and_slide()
+	update_animation()
+
+func update_animation() -> void:
+	if current_state == State.ATTACK:
+		return
+	var anim_name: String = STATE_TO_ANIM.get(current_state, "")
+	if anim_name != "" and anim.has_animation(anim_name) and anim.current_animation != anim_name:
+		anim.play(anim_name)
+
+func _on_animation_finished(_anim_name: StringName) -> void:
+	if current_state == State.ATTACK:
+		hitbox.set_deferred("monitoring", false)
+		current_state = State.IDLE
 
 func apply_gravity(delta: float) -> void:
 	if not is_on_floor():
@@ -96,15 +122,19 @@ func reset_fighter(pos: Vector2) -> void:
 	velocity = Vector2.ZERO
 	current_hp = max_hp
 	current_state = State.IDLE
+	visuals.modulate = Color.WHITE
 	hitbox.set_deferred("monitoring", false)
 	if has_node("Visuals/Hitbox/ColorRect"):
 		$Visuals/Hitbox/ColorRect.visible = false
+	anim.stop()
 	update_facing()
+	update_animation()
 
 func start_attack(attack_name: String) -> void:
 	velocity.x = 0
 	current_state = State.ATTACK
 	if anim.has_animation(attack_name):
+		hitbox.set_deferred("monitoring", false)
 		anim.play(attack_name)
 	else:
 		# Fallback caso ainda não tenha animação criada (testes com placeholder)
@@ -135,23 +165,37 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 func take_damage(amount: int, knockback_dir: int) -> void:
 	if current_state == State.KO or not can_move:
 		return
-		
+
 	if is_blocking():
 		current_hp -= int(amount * 0.2)
 		velocity.x = knockback_dir * 120.0
+		if current_hp <= 0:
+			current_hp = 0
+			current_state = State.KO
+			update_animation()
+			trigger_hitstop(0.06, true)
+			return
+		current_state = State.BLOCK
+		update_animation()
 		trigger_hitstop(0.03, false)
+		await get_tree().create_timer(0.18).timeout
+		if current_hp > 0 and current_state == State.BLOCK:
+			current_state = State.IDLE
 	else:
 		current_hp -= amount
-		current_state = State.HITSTUN
 		velocity.x = knockback_dir * 220.0
+		if current_hp <= 0:
+			current_hp = 0
+			current_state = State.KO
+			update_animation()
+			trigger_hitstop(0.06, true)
+			return
+		current_state = State.HITSTUN
+		update_animation()
 		trigger_hitstop(0.06, true) # Impacto forte com tremor de tela
 		await get_tree().create_timer(0.25).timeout
-		if current_hp > 0:
+		if current_hp > 0 and current_state == State.HITSTUN:
 			current_state = State.IDLE
-			
-	if current_hp <= 0:
-		current_hp = 0
-		current_state = State.KO
 
 func trigger_hitstop(duration: float, shake_camera: bool) -> void:
 	# Chama o tremor da câmera na BattleScene

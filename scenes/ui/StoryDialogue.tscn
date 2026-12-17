@@ -21,33 +21,40 @@ offset_bottom = 200.0
 [node name="DialoguePanel" type="Panel" parent="." unique_id=911687617]
 layout_mode = 0
 offset_left = 60.0
-offset_top = 106.0
+offset_top = 72.0
 offset_right = 1107.0
-offset_bottom = 182.0
+offset_bottom = 196.0
+
+[node name="PortraitRect" type="TextureRect" parent="DialoguePanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 116.0
+offset_bottom = 114.0
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SpeakerLabel" type="Label" parent="DialoguePanel" unique_id=1199536438]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 104.0
-offset_bottom = 42.0
+offset_left = 130.0
+offset_top = 10.0
+offset_right = 600.0
+offset_bottom = 38.0
 
 [node name="TextLabel" type="Label" parent="DialoguePanel" unique_id=776394441]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 0
-offset_left = 139.0
-offset_top = 11.0
-offset_right = 879.0
-offset_bottom = 64.0
+offset_left = 130.0
+offset_top = 42.0
+offset_right = 885.0
+offset_bottom = 114.0
 autowrap_mode = 2
 
 [node name="NextButton" type="Button" parent="DialoguePanel" unique_id=2107204181]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = -0.337
-anchor_bottom = -0.337
+layout_mode = 0
 offset_left = 900.0
-offset_top = 63.612007
+offset_top = 78.0
 offset_right = 1033.0
-offset_bottom = 94.61201
+offset_bottom = 112.0
 text = "Continuar >> "

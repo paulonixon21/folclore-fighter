@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://ccj0jd3plqn2p"]
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
+[ext_resource type="Texture2D" uid="uid://dqm7fqv8ymq6a" path="res://assets/sprites/curupira/curupira_base.png" id="2_curupira"]
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
-modulate = Color(1, 0.8165152, 0, 1)
 max_hp = 10
 walk_speed = 400.0
+
+[node name="Sprite2D" parent="Visuals" index="0"]
+texture = ExtResource("2_curupira")
