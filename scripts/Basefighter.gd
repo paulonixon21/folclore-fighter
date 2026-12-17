@@ -23,8 +23,27 @@ const STATE_TO_ANIM := {
 	State.KO: "ko",
 }
 
+const ATTACK_HITBOX_CONFIG := {
+	"crouch_punch": {"pos": Vector2(95, -56), "size": Vector2(100, 52), "startup": 0.06, "active": 0.12, "recovery": 0.10},
+	"crouch_kick":  {"pos": Vector2(105, -18), "size": Vector2(118, 42), "startup": 0.08, "active": 0.14, "recovery": 0.14},
+	"jump_punch":   {"pos": Vector2(82, -55), "size": Vector2(95, 70),  "startup": 0.05, "active": 0.18, "recovery": 0.10},
+	"jump_kick":    {"pos": Vector2(90, -30), "size": Vector2(110, 75), "startup": 0.06, "active": 0.22, "recovery": 0.10},
+}
+
 var current_state: State = State.IDLE
 var _active_anim: String = ""
+var _attack_posture: String = "stand"
+var _air_attack_used: bool = false
+var _attack_seq: int = 0
+var _block_crouched: bool = false
+
+var _stand_push_size: Vector2 = Vector2(76, 190)
+var _stand_push_pos: Vector2 = Vector2(0, -85)
+var _stand_hurt_size: Vector2 = Vector2(92, 195)
+var _stand_hurt_pos: Vector2 = Vector2(0, -87.5)
+var _default_hitbox_size: Vector2 = Vector2(95, 75)
+var _default_hitbox_pos: Vector2 = Vector2(90, -105)
+
 var current_hp: int
 var opponent: BaseFighter = null
 var facing_dir: int = 1 # 1 = direita, -1 = esquerda
@@ -32,15 +51,31 @@ var can_move: bool = true
 var start_position: Vector2
 
 @onready var visuals: Node2D = $Visuals
+@onready var pushbox_col: CollisionShape2D = $CollisionShape2D
+@onready var hurtbox_col: CollisionShape2D = $Visuals/Hurtbox/CollisionShape2D
 @onready var hitbox: Area2D = $Visuals/Hitbox
+@onready var hitbox_col: CollisionShape2D = $Visuals/Hitbox/CollisionShape2D
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
 func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
+	if pushbox_col.shape is RectangleShape2D:
+		pushbox_col.shape = pushbox_col.shape.duplicate()
+		_stand_push_size = (pushbox_col.shape as RectangleShape2D).size
+		_stand_push_pos = pushbox_col.position
+	if hurtbox_col.shape is RectangleShape2D:
+		hurtbox_col.shape = hurtbox_col.shape.duplicate()
+		_stand_hurt_size = (hurtbox_col.shape as RectangleShape2D).size
+		_stand_hurt_pos = hurtbox_col.position
+	if hitbox_col.shape is RectangleShape2D:
+		hitbox_col.shape = hitbox_col.shape.duplicate()
+		_default_hitbox_size = (hitbox_col.shape as RectangleShape2D).size
+		_default_hitbox_pos = hitbox_col.position
 	hitbox.monitoring = false
 	hitbox.area_entered.connect(_on_hitbox_area_entered)
 	anim.animation_finished.connect(_on_animation_finished)
+	update_boxes()
 	update_animation()
 
 func _physics_process(delta: float) -> void:
@@ -53,10 +88,34 @@ func _physics_process(delta: float) -> void:
 				process_cpu_ai()
 			else:
 				process_player_input()
+		elif current_state == State.JUMP and not is_cpu:
+			process_air_input()
 	else:
 		velocity.x = 0
 	move_and_slide()
+	update_boxes()
 	update_animation()
+
+func _set_box(col: CollisionShape2D, size: Vector2, pos: Vector2) -> void:
+	if col.shape is RectangleShape2D:
+		var rect := col.shape as RectangleShape2D
+		if rect.size != size:
+			rect.size = size
+	if col.position != pos:
+		col.position = pos
+
+func update_boxes() -> void:
+	var is_crouched := (
+		current_state == State.CROUCH
+		or (current_state == State.ATTACK and _attack_posture == "crouch")
+		or (current_state == State.BLOCK and _block_crouched)
+	)
+	if is_crouched:
+		_set_box(pushbox_col, Vector2(76, 122), Vector2(0, -51.0))
+		_set_box(hurtbox_col, Vector2(96, 124), Vector2(0, -52.0))
+	else:
+		_set_box(pushbox_col, _stand_push_size, _stand_push_pos)
+		_set_box(hurtbox_col, _stand_hurt_size, _stand_hurt_pos)
 
 func update_animation() -> void:
 	if current_state == State.ATTACK:
@@ -71,14 +130,18 @@ func update_animation() -> void:
 
 func _on_animation_finished(_anim_name: StringName) -> void:
 	if current_state == State.ATTACK:
-		hitbox.set_deferred("monitoring", false)
-		current_state = State.IDLE
+		_finish_attack()
 
 func apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	elif current_state == State.JUMP and velocity.y >= 0:
-		current_state = State.IDLE
+	else:
+		_air_attack_used = false
+		if current_state == State.JUMP and velocity.y >= 0:
+			current_state = State.IDLE
+		elif current_state == State.ATTACK and _attack_posture == "air" and velocity.y >= 0:
+			_cancel_attack()
+			current_state = State.IDLE
 
 func update_facing() -> void:
 	if opponent and is_on_floor() and current_state in [State.IDLE, State.WALK, State.CROUCH]:
@@ -87,33 +150,50 @@ func update_facing() -> void:
 			facing_dir = new_dir
 			visuals.scale.x = facing_dir
 
+func process_air_input() -> void:
+	if _air_attack_used:
+		return
+	if Input.is_action_just_pressed(player_prefix + "punch"):
+		_air_attack_used = true
+		start_attack("jump_punch", "air")
+	elif Input.is_action_just_pressed(player_prefix + "kick"):
+		_air_attack_used = true
+		start_attack("jump_kick", "air")
+
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")
 	var crouch = Input.is_action_pressed(player_prefix + "down")
-	
-	# Ataques
+
+	# Ataques (em pé ou agachado)
 	if Input.is_action_just_pressed(player_prefix + "punch"):
-		start_attack("punch")
+		if crouch and is_on_floor():
+			start_attack("crouch_punch", "crouch")
+		else:
+			start_attack("punch", "stand")
 		return
 	elif Input.is_action_just_pressed(player_prefix + "kick"):
-		start_attack("kick")
+		if crouch and is_on_floor():
+			start_attack("crouch_kick", "crouch")
+		else:
+			start_attack("kick", "stand")
 		return
 	elif Input.is_action_just_pressed(player_prefix + "special"):
-		start_attack("special")
+		start_attack("special", "stand")
 		return
-	
+
 	# Pulo
 	if Input.is_action_just_pressed(player_prefix + "up") and is_on_floor():
+		velocity.x = dir_x * walk_speed
 		velocity.y = jump_force
 		current_state = State.JUMP
 		return
-		
+
 	# Agachar
 	if crouch and is_on_floor():
 		velocity.x = 0
 		current_state = State.CROUCH
 		return
-		
+
 	# Andar
 	if dir_x != 0:
 		velocity.x = dir_x * walk_speed
@@ -123,22 +203,52 @@ func process_player_input() -> void:
 		current_state = State.IDLE
 
 func reset_fighter(pos: Vector2) -> void:
+	_cancel_attack()
+	_air_attack_used = false
+	_block_crouched = false
 	global_position = pos
 	velocity = Vector2.ZERO
 	current_hp = max_hp
 	current_state = State.IDLE
 	visuals.modulate = Color.WHITE
-	hitbox.set_deferred("monitoring", false)
-	if has_node("Visuals/Hitbox/ColorRect"):
-		$Visuals/Hitbox/ColorRect.visible = false
 	_active_anim = ""
 	anim.stop()
 	update_facing()
+	update_boxes()
 	update_animation()
 
-func start_attack(attack_name: String) -> void:
-	velocity.x = 0
+func _cancel_attack() -> void:
+	_attack_seq += 1
+	_attack_posture = "stand"
+	hitbox.set_deferred("monitoring", false)
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
+	if has_node("Visuals/Hitbox/ColorRect"):
+		$Visuals/Hitbox/ColorRect.visible = false
+
+func _finish_attack() -> void:
+	_attack_posture = "stand"
+	hitbox.set_deferred("monitoring", false)
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
+	if has_node("Visuals/Hitbox/ColorRect"):
+		$Visuals/Hitbox/ColorRect.visible = false
+	if current_state != State.ATTACK:
+		return
+	if not is_on_floor():
+		current_state = State.JUMP
+	elif not is_cpu and Input.is_action_pressed(player_prefix + "down"):
+		current_state = State.CROUCH
+	else:
+		current_state = State.IDLE
+
+func start_attack(attack_name: String, posture: String = "stand") -> void:
+	_attack_seq += 1
+	var seq := _attack_seq
+	_attack_posture = posture
+	if posture != "air":
+		velocity.x = 0
 	current_state = State.ATTACK
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
+	update_boxes()
 	if anim.has_animation(attack_name):
 		_active_anim = attack_name
 		hitbox.set_deferred("monitoring", false)
@@ -147,19 +257,40 @@ func start_attack(attack_name: String) -> void:
 		else:
 			anim.play(attack_name)
 	else:
-		_active_anim = ""
-		# Fallback caso ainda não tenha animação criada (testes com placeholder)
+		# Sem animação própria ainda (ex: ataques agachados/aéreos ou placeholders):
+		# mantém a pose atual (crouch/jump) e dispara a hitbox dinâmica
+		if posture == "stand":
+			_active_anim = ""
+		var cfg: Dictionary = ATTACK_HITBOX_CONFIG.get(attack_name, {
+			"pos": _default_hitbox_pos,
+			"size": _default_hitbox_size,
+			"startup": 0.0,
+			"active": 0.15,
+			"recovery": 0.2,
+		})
+		_set_box(hitbox_col, cfg["size"], cfg["pos"])
+		var startup: float = cfg["startup"]
+		var active: float = cfg["active"]
+		var recovery: float = cfg["recovery"]
+		if startup > 0.0:
+			hitbox.monitoring = false
+			await get_tree().create_timer(startup).timeout
+			if seq != _attack_seq or current_state != State.ATTACK:
+				return
 		hitbox.monitoring = true
 		if has_node("Visuals/Hitbox/ColorRect"):
 			$Visuals/Hitbox/ColorRect.visible = true
-		await get_tree().create_timer(0.15).timeout
+		await get_tree().create_timer(active).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
 		hitbox.monitoring = false
 		if has_node("Visuals/Hitbox/ColorRect"):
 			$Visuals/Hitbox/ColorRect.visible = false
-		await get_tree().create_timer(0.2).timeout
-		if current_state == State.ATTACK:
-			current_state = State.IDLE
-			
+		await get_tree().create_timer(recovery).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
+		_finish_attack()
+
 func is_blocking() -> bool:
 	# Padrão Street Fighter: segurar para trás enquanto o oponente ataca defende
 	if is_cpu:
@@ -177,40 +308,52 @@ func take_damage(amount: int, knockback_dir: int) -> void:
 	if current_state == State.KO or not can_move:
 		return
 
-	if is_blocking():
+	var blocking := is_blocking()
+	var was_crouched := (current_state == State.CROUCH)
+	_cancel_attack()
+
+	if blocking:
 		current_hp -= int(amount * 0.2)
 		velocity.x = knockback_dir * 120.0
+		_block_crouched = was_crouched
 		if current_hp <= 0:
 			current_hp = 0
+			_block_crouched = false
 			current_state = State.KO
 			_active_anim = ""
+			update_boxes()
 			update_animation()
 			trigger_hitstop(0.06, true)
 			return
 		current_state = State.BLOCK
 		_active_anim = ""
+		update_boxes()
 		update_animation()
 		trigger_hitstop(0.03, false)
 		await get_tree().create_timer(0.18).timeout
 		if current_hp > 0 and current_state == State.BLOCK:
-			current_state = State.IDLE
+			_block_crouched = false
+			current_state = State.IDLE if is_on_floor() else State.JUMP
 	else:
+		_block_crouched = false
 		current_hp -= amount
 		velocity.x = knockback_dir * 220.0
 		if current_hp <= 0:
 			current_hp = 0
 			current_state = State.KO
 			_active_anim = ""
+			update_boxes()
 			update_animation()
 			trigger_hitstop(0.06, true)
 			return
 		current_state = State.HITSTUN
 		_active_anim = ""
+		update_boxes()
 		update_animation()
 		trigger_hitstop(0.06, true) # Impacto forte com tremor de tela
 		await get_tree().create_timer(0.25).timeout
 		if current_hp > 0 and current_state == State.HITSTUN:
-			current_state = State.IDLE
+			current_state = State.IDLE if is_on_floor() else State.JUMP
 
 func trigger_hitstop(duration: float, shake_camera: bool) -> void:
 	# Chama o tremor da câmera na BattleScene
