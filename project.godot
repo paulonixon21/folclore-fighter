@@ -439,9 +439,9 @@ p1_punch={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 76,
+"physical_keycode": 74,
 "key_label": 0,
-"unicode": 108,
+"unicode": 106,
 "location": 0,
 "echo": false,
 "script": null
@@ -481,9 +481,9 @@ p1_special={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 74,
+"physical_keycode": 76,
 "key_label": 0,
-"unicode": 106,
+"unicode": 108,
 "location": 0,
 "echo": false,
 "script": null

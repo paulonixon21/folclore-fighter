@@ -2,19 +2,29 @@
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
 [ext_resource type="Texture2D" uid="uid://c8htvawc4cp28" path="res://assets/sprites/curupira/curupira_sheet.png" id="2_curupira_sheet"]
-[ext_resource type="AnimationLibrary" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
+[ext_resource type="AnimationLibrary" uid="uid://gmrwcygmf308" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xnmwc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bt6bf"]
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
 max_hp = 10
 walk_speed = 400.0
 
-[node name="Sprite2D" parent="Visuals" index="0"]
+[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 position = Vector2(0, -122.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_curupira_sheet")
 hframes = 4
 vframes = 10
-frame = 0
+frame = 12
 
-[node name="AnimationPlayer" parent="." index="2"]
+[node name="CollisionShape2D" parent="Visuals/Hurtbox" parent_id_path=PackedInt32Array(948684427) index="0" unique_id=1099669460]
+shape = SubResource("RectangleShape2D_xnmwc")
+
+[node name="CollisionShape2D" parent="Visuals/Hitbox" parent_id_path=PackedInt32Array(1730858962) index="0" unique_id=1295164862]
+shape = SubResource("RectangleShape2D_bt6bf")
+
+[node name="AnimationPlayer" parent="." index="2" unique_id=387947680]
 libraries/ = ExtResource("3_curupira_anims")
