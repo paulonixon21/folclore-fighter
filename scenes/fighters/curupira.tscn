@@ -9,8 +9,8 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bt6bf"]
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
-max_hp = 10
 walk_speed = 400.0
+damage_multiplier = 1.1
 
 [node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 position = Vector2(0, -122.5)

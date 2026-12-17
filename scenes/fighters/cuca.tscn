@@ -4,8 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://c5novx04mvy00" path="res://assets/sprites/cuca/cuca_base.png" id="2_cuca"]
 
 [node name="Cuca" unique_id=424251490 instance=ExtResource("1_llx3h")]
-max_hp = 10
+max_hp = 180
 walk_speed = 330.0
+damage_multiplier = 1.2
 
-[node name="Sprite2D" parent="Visuals" index="0"]
+[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 texture = ExtResource("2_cuca")

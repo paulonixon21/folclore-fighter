@@ -2,18 +2,22 @@
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_whkvt"]
 [ext_resource type="Texture2D" uid="uid://b1msv73kfgfhj" path="res://assets/sprites/boto/boto_sheet.png" id="2_boto_sheet"]
-[ext_resource type="AnimationLibrary" path="res://assets/sprites/boto/boto_anims.tres" id="3_boto_anims"]
+[ext_resource type="AnimationLibrary" uid="uid://d2bva7ohieogr" path="res://assets/sprites/boto/boto_anims.tres" id="3_boto_anims"]
 
 [node name="Boto" unique_id=424251490 instance=ExtResource("1_whkvt")]
-max_hp = 10
+walk_speed = 340.0
 
-[node name="Sprite2D" parent="Visuals" index="0"]
+[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 position = Vector2(0, -122.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_boto_sheet")
 hframes = 4
+<<<<<<< Updated upstream
 vframes = 13
 frame = 0
+=======
+vframes = 9
+>>>>>>> Stashed changes
 
-[node name="AnimationPlayer" parent="." index="2"]
+[node name="AnimationPlayer" parent="." index="2" unique_id=387947680]
 libraries/ = ExtResource("3_boto_anims")
