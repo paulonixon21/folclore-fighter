@@ -24,6 +24,7 @@ const STATE_TO_ANIM := {
 }
 
 var current_state: State = State.IDLE
+var _active_anim: String = ""
 var current_hp: int
 var opponent: BaseFighter = null
 var facing_dir: int = 1 # 1 = direita, -1 = esquerda
@@ -61,8 +62,12 @@ func update_animation() -> void:
 	if current_state == State.ATTACK:
 		return
 	var anim_name: String = STATE_TO_ANIM.get(current_state, "")
-	if anim_name != "" and anim.has_animation(anim_name) and anim.current_animation != anim_name:
-		anim.play(anim_name)
+	if anim_name != "" and anim.has_animation(anim_name) and _active_anim != anim_name:
+		_active_anim = anim_name
+		if anim.current_animation == anim_name:
+			anim.seek(0.0, true)
+		else:
+			anim.play(anim_name)
 
 func _on_animation_finished(_anim_name: StringName) -> void:
 	if current_state == State.ATTACK:
@@ -126,6 +131,7 @@ func reset_fighter(pos: Vector2) -> void:
 	hitbox.set_deferred("monitoring", false)
 	if has_node("Visuals/Hitbox/ColorRect"):
 		$Visuals/Hitbox/ColorRect.visible = false
+	_active_anim = ""
 	anim.stop()
 	update_facing()
 	update_animation()
@@ -134,9 +140,14 @@ func start_attack(attack_name: String) -> void:
 	velocity.x = 0
 	current_state = State.ATTACK
 	if anim.has_animation(attack_name):
+		_active_anim = attack_name
 		hitbox.set_deferred("monitoring", false)
-		anim.play(attack_name)
+		if anim.current_animation == attack_name:
+			anim.seek(0.0, true)
+		else:
+			anim.play(attack_name)
 	else:
+		_active_anim = ""
 		# Fallback caso ainda não tenha animação criada (testes com placeholder)
 		hitbox.monitoring = true
 		if has_node("Visuals/Hitbox/ColorRect"):
@@ -172,10 +183,12 @@ func take_damage(amount: int, knockback_dir: int) -> void:
 		if current_hp <= 0:
 			current_hp = 0
 			current_state = State.KO
+			_active_anim = ""
 			update_animation()
 			trigger_hitstop(0.06, true)
 			return
 		current_state = State.BLOCK
+		_active_anim = ""
 		update_animation()
 		trigger_hitstop(0.03, false)
 		await get_tree().create_timer(0.18).timeout
@@ -187,10 +200,12 @@ func take_damage(amount: int, knockback_dir: int) -> void:
 		if current_hp <= 0:
 			current_hp = 0
 			current_state = State.KO
+			_active_anim = ""
 			update_animation()
 			trigger_hitstop(0.06, true)
 			return
 		current_state = State.HITSTUN
+		_active_anim = ""
 		update_animation()
 		trigger_hitstop(0.06, true) # Impacto forte com tremor de tela
 		await get_tree().create_timer(0.25).timeout
