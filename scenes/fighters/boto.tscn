@@ -1,10 +1,19 @@
 [gd_scene format=3 uid="uid://04ylyewht6df"]
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_whkvt"]
-[ext_resource type="Texture2D" uid="uid://c6wfyd7e6smor" path="res://assets/sprites/boto/boto_base.png" id="2_boto"]
+[ext_resource type="Texture2D" uid="uid://b1msv73kfgfhj" path="res://assets/sprites/boto/boto_sheet.png" id="2_boto_sheet"]
+[ext_resource type="AnimationLibrary" path="res://assets/sprites/boto/boto_anims.tres" id="3_boto_anims"]
 
 [node name="Boto" unique_id=424251490 instance=ExtResource("1_whkvt")]
 max_hp = 10
 
 [node name="Sprite2D" parent="Visuals" index="0"]
-texture = ExtResource("2_boto")
+position = Vector2(0, -122.5)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2_boto_sheet")
+hframes = 4
+vframes = 9
+frame = 0
+
+[node name="AnimationPlayer" parent="." index="2"]
+libraries/ = ExtResource("3_boto_anims")
