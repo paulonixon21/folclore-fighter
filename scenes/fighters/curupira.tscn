@@ -1,11 +1,20 @@
 [gd_scene format=3 uid="uid://ccj0jd3plqn2p"]
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
-[ext_resource type="Texture2D" uid="uid://dqm7fqv8ymq6a" path="res://assets/sprites/curupira/curupira_base.png" id="2_curupira"]
+[ext_resource type="Texture2D" uid="uid://c8htvawc4cp28" path="res://assets/sprites/curupira/curupira_sheet.png" id="2_curupira_sheet"]
+[ext_resource type="AnimationLibrary" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
 max_hp = 10
 walk_speed = 400.0
 
 [node name="Sprite2D" parent="Visuals" index="0"]
-texture = ExtResource("2_curupira")
+position = Vector2(0, -122.5)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2_curupira_sheet")
+hframes = 4
+vframes = 10
+frame = 0
+
+[node name="AnimationPlayer" parent="." index="2"]
+libraries/ = ExtResource("3_curupira_anims")
