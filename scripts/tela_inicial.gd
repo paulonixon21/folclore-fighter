@@ -9,4 +9,5 @@ func _ready() -> void:
 	$Button.grab_focus()
 
 func _on_button_pressed() -> void:
+	GameManager.play_select()
 	get_tree().change_scene_to_file("res://scenes/ui/ModeSelect.tscn")

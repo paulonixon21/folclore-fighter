@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://br7djislkt3lj" path="res://assets/ui/textures/settings_panel.png" id="6_0yex5"]
 [ext_resource type="Texture2D" uid="uid://c4psi8a12vvq2" path="res://assets/ui/announcements/jogo_pausado.png" id="7_bsu3s"]
 [ext_resource type="AudioStream" uid="uid://dk21ex58frv0r" path="res://sounds/musica002Batalha.mp3" id="9_hrc4b"]
+[ext_resource type="AudioStream" uid="uid://dgq2xemxmg6vg" path="res://sounds/SomCaraFalandoFight.mp3" id="10_sgm0l"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gkmpl"]
 size = Vector2(1185, 9)
@@ -350,3 +351,7 @@ shape = SubResource("RectangleShape2D_ltshs")
 stream = ExtResource("9_hrc4b")
 volume_db = -6.386
 autoplay = true
+
+[node name="SfxFight" type="AudioStreamPlayer" parent="." unique_id=1631512886]
+stream = ExtResource("10_sgm0l")
+volume_db = 4.562

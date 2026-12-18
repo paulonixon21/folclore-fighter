@@ -79,6 +79,11 @@ var story_battles: Array[Dictionary] = [
 
 var music_menu: AudioStreamPlayer
 const MENU_MUSIC := preload("res://sounds/musicaMenu001.mp3")
+var sfx_select: AudioStreamPlayer
+const SELECT_SFX := preload("res://sounds/BotaoSelect.mp3")
+var sfx_selectPersonagem: AudioStreamPlayer
+const SELECT_SFX_Personagem := preload("res://sounds/BotaoSelectPersonagem.wav")
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -88,9 +93,19 @@ func _ready() -> void:
 	# adicionei linhas em ready ( cristian )
 	music_menu = AudioStreamPlayer.new()
 	music_menu.stream = MENU_MUSIC
-	music_menu.volume_db = -8.0 # ajuste se estiver muito alta
+	music_menu.volume_db = -8.0 # ajuste de som
 	add_child(music_menu)
 	play_menu_music()
+	
+	sfx_select = AudioStreamPlayer.new()
+	sfx_select.stream = SELECT_SFX
+	sfx_select.volume_db = 0.0 # ajuste de som
+	add_child(sfx_select)
+	
+	sfx_selectPersonagem = AudioStreamPlayer.new()
+	sfx_selectPersonagem.stream = SELECT_SFX_Personagem
+	sfx_selectPersonagem.volume_db = 0.0 # ajuste de som
+	add_child(sfx_selectPersonagem)
 	
 
 func _process(_delta: float) -> void:
@@ -283,3 +298,9 @@ func play_menu_music() -> void:
 
 func stop_menu_music() -> void:
 	music_menu.stop()
+	
+func play_select() -> void:
+	sfx_select.play()
+	
+func play_selectPersonagem() -> void:
+	sfx_selectPersonagem.play()
