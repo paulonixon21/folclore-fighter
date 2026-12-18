@@ -22,7 +22,6 @@ GameManager="*uid://ki74nowqv7ih"
 [display]
 
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [gui]
 
