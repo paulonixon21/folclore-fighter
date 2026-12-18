@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://bry2f8748n41u"]
 
 [ext_resource type="Script" uid="uid://b82w7cvr124rt" path="res://scripts/mode_select.gd" id="1_gqnsl"]
+[ext_resource type="Theme" uid="uid://veoufpuu3keq" path="res://themes/folclore_theme_textured.tres" id="1_vm1ig"]
+[ext_resource type="Texture2D" uid="uid://db5lp5dbh10qg" path="res://assets/ui/backgrounds/menu_forest.png" id="3_fsq8y"]
+[ext_resource type="Texture2D" uid="uid://27q2p67uvv87" path="res://assets/ui/mode_select_img.png" id="4_2cnoi"]
 
 [node name="ModeSelect" type="Control" unique_id=1937152340]
 layout_mode = 3
@@ -9,47 +12,102 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_vm1ig")
 script = ExtResource("1_gqnsl")
 
+[node name="Background" type="TextureRect" parent="." unique_id=1581510088]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_fsq8y")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundOverlay" type="ColorRect" parent="." unique_id=866586984]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03985555, 0.08984375, 0.058053557, 0.34901962)
+
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2142452125]
-layout_mode = 0
-offset_left = 420.0
-offset_top = 170.0
-offset_right = 745.0
-offset_bottom = 465.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -66.0
+offset_right = 220.0
+offset_bottom = 146.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="BtnVersusP2" type="Button" parent="VBoxContainer" unique_id=1487361717]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
+theme_type_variation = &"FolcloreMenuButton"
 text = "1v1 Local
 "
 
 [node name="BtnVersusCPU" type="Button" parent="VBoxContainer" unique_id=31100857]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
+theme_type_variation = &"FolcloreMenuButton"
 text = "1v1 vs CPU
 "
 
 [node name="BtnStory" type="Button" parent="VBoxContainer" unique_id=2065311543]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-text = "Modo Historia - Em Breve
+theme_type_variation = &"FolcloreMenuButton"
+text = "Modo Historia
 "
 
 [node name="BtnBack" type="Button" parent="." unique_id=891586468]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 21.0
-offset_right = 136.0
-offset_bottom = 62.0
+layout_mode = 1
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 204.0
+offset_bottom = 72.0
 text = "Voltar
 "
 
 [node name="BtnSettings" type="Button" parent="." unique_id=991378561]
-layout_mode = 0
-offset_left = 1033.0
-offset_top = 19.0
-offset_right = 1144.0
-offset_bottom = 50.0
-text = "Configuração"
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -204.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 72.0
+grow_horizontal = 0
+text = "Configurações"
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=368473217]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -227.0
+offset_top = 90.0
+offset_right = 227.0
+offset_bottom = 290.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("4_2cnoi")
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="pressed" from="VBoxContainer/BtnVersusP2" to="." method="_on_btn_versus_p_2_pressed"]
 [connection signal="pressed" from="VBoxContainer/BtnVersusCPU" to="." method="_on_btn_versus_cpu_pressed"]

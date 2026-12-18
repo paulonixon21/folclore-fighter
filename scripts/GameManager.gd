@@ -49,7 +49,7 @@ var story_battles: Array[Dictionary] = [
 	},
 	{
 		"opponent": "boto",
-		"stage": "BeiraRio",
+		"stage": "BeiraMar",
 		"pre_dialogue": [
 			{"speaker": "Boto Cor-de-Rosa", "text": "Ora, ora... Vieram estragar a minha festa na margem do rio?"},
 			{"speaker": "Guardião da Mata", "text": "Devolva a paz aos moradores da vila, Boto! Seus truques acabam aqui."},
