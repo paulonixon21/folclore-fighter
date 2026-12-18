@@ -1,5 +1,15 @@
 extends Node2D
 
+
+# --- Configurações da Câmera Dinâmica ---
+@export var cam_follow_speed: float = 6.0
+@export var cam_zoom_speed: float = 5.0
+@export var min_zoom: float = 1.0       # Quão longe/aberta ela pode ficar
+@export var max_zoom: float = 1.05       # Quão perto/fechada ela fica (no spawn ou corpo a corpo)
+@export var screen_margin: float = 350.0 # Folga lateral para os lutadores não encostarem na borda
+@export var cam_vertical_offset: float = -180.0 # Sobe um pouco a visão para não focar só no chão
+
+@onready var camera: Camera2D = $Camera2D
 @onready var p1_bar: ProgressBar = $HUD/P1HealthBar
 @onready var p2_bar: ProgressBar = $HUD/P2HealthBar
 @onready var p1_rounds_label: Label = $HUD/P1RoundsLabel
@@ -38,6 +48,8 @@ const ANNOUNCEMENTS = {
 	"JOGADOR 2 VENCEU A LUTA!": preload("res://assets/ui/announcements/p2_venceu.png")
 }
 
+var min_player_distance: float = 350.0
+
 var p1: CharacterBody2D
 var p2: CharacterBody2D
 
@@ -62,6 +74,7 @@ func _ready() -> void:
 	spawn_fighters()
 	setup_hud_portraits()
 	update_round_icons()
+	setup_camera()
 	
 	if GameManager.current_mode == "STORY":
 		await play_story_intro()
@@ -162,6 +175,11 @@ func start_round() -> void:
 	p2.can_move = false
 	p1.reset_fighter($SpawnP1.global_position)
 	p2.reset_fighter($SpawnP2.global_position)
+
+	p1.facing_dir = 1
+	p1.visuals.scale.x = abs(p1.visuals.scale.x)
+	p2.facing_dir = -1
+	p2.visuals.scale.x = -abs(p2.visuals.scale.x)
 	
 	p1_bar.value = p1.max_hp
 	p2_bar.value = p2.max_hp
@@ -198,6 +216,8 @@ func _process(delta: float) -> void:
 	elif time_left <= 0:
 		var winner = 1 if p1.current_hp >= p2.current_hp else 2
 		end_round(winner, "TEMPO ESGOTADO!")
+	
+	update_camera(delta)
 
 func end_round(winner_id: int, announcement: String) -> void:
 	round_active = false
@@ -315,3 +335,49 @@ func _show_story_dialogue() -> void:
 	await dialogue_ui.dialogue_finished
 
 	$HUD.show()
+
+func setup_camera() -> void:
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
+	camera.offset = Vector2.ZERO
+
+	
+	min_player_distance = abs($SpawnP2.global_position.x - $SpawnP1.global_position.x)
+	
+	# Garante que os limites sejam exatamente o retângulo do StageBackground
+	var bg_rect: Rect2 = Rect2($StageArt.global_position, $StageArt.size)
+	camera.limit_left = int(bg_rect.position.x)
+	camera.limit_right = int(bg_rect.end.x)
+	camera.limit_top = int(bg_rect.position.y)
+	camera.limit_bottom = int(bg_rect.end.y)
+	camera.limit_smoothed = true
+	
+	# Começa no centro dos spawns
+	camera.global_position = Vector2(
+		($SpawnP1.global_position.x + $SpawnP2.global_position.x) * 0.5,
+		638.0 + cam_vertical_offset
+	)
+	camera.zoom = Vector2(max_zoom, max_zoom)
+
+func update_camera(delta: float) -> void:
+	if not is_instance_valid(p1) or not is_instance_valid(p2):
+		return
+		
+	# 1. Ponto médio entre os dois jogadores
+	var midpoint_x: float = (p1.global_position.x + p2.global_position.x) * 0.5
+	var midpoint_y: float = (p1.global_position.y + p2.global_position.y) * 0.5 + cam_vertical_offset
+	var target_pos := Vector2(midpoint_x, midpoint_y)
+	
+	camera.global_position = camera.global_position.lerp(target_pos, cam_follow_speed * delta)
+	
+	# 2. Distância entre os jogadores (nunca menor que a distância dos Spawns)
+	var dist_x: float = abs(p1.global_position.x - p2.global_position.x)
+	var clamped_dist: float = max(dist_x, min_player_distance)
+	
+	# 3. Calcula o zoom necessário para caber a distância + margem na largura da tela
+	var viewport_width: float = get_viewport_rect().size.x
+	var desired_zoom_val: float = viewport_width / (clamped_dist + screen_margin)
+	desired_zoom_val = clamp(desired_zoom_val, min_zoom, max_zoom)
+	
+	var target_zoom := Vector2(desired_zoom_val, desired_zoom_val)
+	camera.zoom = camera.zoom.lerp(target_zoom, cam_zoom_speed * delta)
+
