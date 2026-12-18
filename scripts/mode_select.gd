@@ -25,4 +25,3 @@ func _on_btn_versus_cpu_pressed() -> void:
 func _on_btn_story_pressed() -> void:
 	GameManager.current_mode = "STORY"
 	get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")
-
