@@ -75,6 +75,11 @@ var story_battles: Array[Dictionary] = [
 	}
 ]
 
+# Musica 
+
+var music_menu: AudioStreamPlayer
+const MENU_MUSIC := preload("res://sounds/musicaMenu001.mp3")
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
@@ -271,9 +276,6 @@ func open_settings() -> void:
 	
 
 # funcionamento da musica
-
-var music_menu: AudioStreamPlayer
-const MENU_MUSIC := preload("res://sounds/musicaMenu001.mp3") # troque pelo nome exato do seu arquivo
 
 func play_menu_music() -> void:
 	if not music_menu.playing:

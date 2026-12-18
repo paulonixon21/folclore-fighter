@@ -48,6 +48,7 @@ var round_active: bool = false
 var shake_strength: float = 0.0
 
 func _ready() -> void:
+	GameManager.stop_menu_music()
 	game_over_panel.visible = false
 	btn_rematch.pressed.connect(_on_rematch_pressed)
 	btn_quit.pressed.connect(_on_quit_pressed)
@@ -260,6 +261,7 @@ func _on_rematch_pressed() -> void:
 	get_tree().reload_current_scene()
 
 func _on_quit_pressed() -> void:
+	GameManager.play_menu_music()
 	if GameManager.current_mode == "STORY":
 		get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
 	else:
@@ -293,6 +295,7 @@ func _on_resume_pressed() -> void:
 	toggle_pause()
 
 func _on_quit_match_pressed() -> void:
+	GameManager.play_menu_music()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
 
