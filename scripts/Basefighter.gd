@@ -83,6 +83,8 @@ var start_position: Vector2
 @onready var hitbox_col: CollisionShape2D = $Visuals/Hitbox/CollisionShape2D
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
+@onready var sfx_punch: AudioStreamPlayer = $SfxPunch
+
 func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
@@ -181,10 +183,12 @@ func process_air_input() -> void:
 		return
 	if Input.is_action_just_pressed(player_prefix + "punch"):
 		_air_attack_used = true
+
 		start_attack("jump_punch", "air")
 	elif Input.is_action_just_pressed(player_prefix + "kick"):
 		_air_attack_used = true
 		start_attack("jump_kick", "air")
+
 
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")
@@ -250,6 +254,7 @@ func reset_fighter(pos: Vector2) -> void:
 
 func _cancel_attack() -> void:
 	_attack_seq += 1
+
 	_attack_posture = "stand"
 	_attack_has_hit = false
 	current_attack_damage = 0
@@ -331,6 +336,8 @@ func start_attack(attack_name: String, posture: String = "stand") -> void:
 	if posture != "air":
 		velocity.x = 0
 	current_state = State.ATTACK
+	sfx_punch.pitch_scale = randf_range(0.9, 1.1) # leve variação de tom (opcional)
+	sfx_punch.play()
 	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	update_boxes()
 	if anim.has_animation(attack_name):

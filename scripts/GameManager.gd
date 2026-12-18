@@ -75,10 +75,23 @@ var story_battles: Array[Dictionary] = [
 	}
 ]
 
+# Musica 
+
+var music_menu: AudioStreamPlayer
+const MENU_MUSIC := preload("res://sounds/musicaMenu001.mp3")
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
 	load_settings()
+	
+	# adicionei linhas em ready ( cristian )
+	music_menu = AudioStreamPlayer.new()
+	music_menu.stream = MENU_MUSIC
+	music_menu.volume_db = -8.0 # ajuste se estiver muito alta
+	add_child(music_menu)
+	play_menu_music()
+	
 
 func _process(_delta: float) -> void:
 	# Mantém sempre um botão focado nas telas de UI para navegação por teclado/controle
@@ -260,3 +273,13 @@ func open_settings() -> void:
 		return
 	var settings_popup = SETTINGS_SCENE.instantiate()
 	get_tree().current_scene.add_child(settings_popup)
+	
+
+# funcionamento da musica
+
+func play_menu_music() -> void:
+	if not music_menu.playing:
+		music_menu.play()
+
+func stop_menu_music() -> void:
+	music_menu.stop()
