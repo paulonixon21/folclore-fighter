@@ -22,7 +22,13 @@ scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_curupira_sheet")
 hframes = 4
 vframes = 14
-frame = 0
+frame = 16
+
+[node name="CollisionShape2D" parent="Visuals/Hurtbox" parent_id_path=PackedInt32Array(948684427) index="0" unique_id=1099669460]
+shape = SubResource("RectangleShape2D_xnmwc")
+
+[node name="CollisionShape2D" parent="Visuals/Hitbox" parent_id_path=PackedInt32Array(1730858962) index="0" unique_id=1295164862]
+shape = SubResource("RectangleShape2D_bt6bf")
 
 [node name="AnimationPlayer" parent="." index="2"]
 libraries/ = ExtResource("3_curupira_anims")

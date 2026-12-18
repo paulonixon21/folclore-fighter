@@ -90,7 +90,13 @@ var start_position: Vector2
 func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
-	if pushbox_col.shape is RectangleShape2D:
+	# Se o GameManager tiver uma variável cpu_difficulty (0, 1 ou 2), ela vale mais que o Inspector
+	if is_cpu and GameManager.get("cpu_difficulty") != null:
+		cpu_difficulty = int(GameManager.get("cpu_difficulty"))
+	
+	# Cada lutador precisa ter as PRÓPRIAS formas de colisão. Sem isso, os dois
+	# compartilham o mesmo recurso e um agachar muda o tamanho da caixa do outro.
+	if pushbox_col.shape != null:
 		pushbox_col.shape = pushbox_col.shape.duplicate()
 		_stand_push_size = (pushbox_col.shape as RectangleShape2D).size
 		_stand_push_pos = pushbox_col.position
@@ -284,7 +290,7 @@ func _finish_attack() -> void:
 		current_state = State.IDLE
 
 func try_special() -> void:
-	if not _special_ready or not is_on_floor():
+	if not tem_especial() or not _special_ready or is_attacking or not is_on_floor():
 		return
 	if current_state in [State.ATTACK, State.KO, State.HITSTUN, State.BLOCK]:
 		return
@@ -295,6 +301,14 @@ func try_special() -> void:
 	await get_tree().create_timer(special_cooldown).timeout
 	if seq == _special_seq:
 		_special_ready = true
+
+# Sobrescreva nos scripts de cada personagem (Curupira, Caipora, Boto, Cuca)
+func tem_especial() -> bool:
+	return false # personagens com especial pronto devolvem true
+
+# Distância (mín, máx) em que a CPU considera usar o especial
+func cpu_special_range() -> Vector2:
+	return Vector2(180.0, 500.0)
 
 func usar_especial() -> void:
 	if special_projectile_texture != null and special_projectile_anims != null:
@@ -392,7 +406,7 @@ func start_attack(attack_name: String, posture: String = "stand") -> void:
 func is_blocking() -> bool:
 	# Padrão Street Fighter: segurar para trás enquanto o oponente ataca defende
 	if is_cpu:
-		return randf() < 0.35 # IA tem 35% de chance de defender ao ser atacada
+		return _ai_guard_time > 0.0 and current_state in [State.IDLE, State.WALK, State.CROUCH]
 	var back_action = player_prefix + ("left" if facing_dir == 1 else "right")
 	return Input.is_action_pressed(back_action) and current_state in [State.IDLE, State.WALK, State.CROUCH]
 
@@ -473,16 +487,91 @@ func trigger_hitstop(duration: float, shake_camera: bool) -> void:
 	await get_tree().create_timer(0.08).timeout
 	visuals.modulate = Color.WHITE
 
-# IA simples provisória para testes
+# ---------- IA DA CPU ----------
+@export_group("IA da CPU")
+@export_enum("Fácil", "Média", "Difícil") var cpu_difficulty: int = 1
+
+# reaction = tempo (s) para reagir a um golpe | block = chance de defender
+# attack_chance / special_chance = chance por quadro de física (60 por segundo)
+# speed = fração da velocidade de andar
+const AI_PARAMS := {
+	0: {"reaction": 0.25, "block": 0.20, "attack_chance": 0.015, "special_chance": 0.004, "speed": 0.60},
+	1: {"reaction": 0.12, "block": 0.45, "attack_chance": 0.035, "special_chance": 0.010, "speed": 0.80},
+	2: {"reaction": 0.05, "block": 0.70, "attack_chance": 0.060, "special_chance": 0.020, "speed": 1.00},
+}
+const AI_PREFERRED_DISTANCE := 105.0
+const AI_MIN_DISTANCE := 60.0
+
+var _ai_guard_time: float = 0.0
+var _ai_react_left: float = 0.0
+var _ai_saw_threat: bool = false
+var _ai_will_block: bool = false
+
 func process_cpu_ai() -> void:
-	if not opponent:
+	if opponent == null or opponent.current_state == State.KO:
+		velocity.x = 0
 		return
-	var dist = abs(opponent.global_position.x - global_position.x)
-	if dist > 110:
-		velocity.x = facing_dir * (walk_speed * 0.8)
+
+	var p: Dictionary = AI_PARAMS[clampi(cpu_difficulty, 0, 2)]
+	var delta := get_physics_process_delta_time()
+	var dist := absf(opponent.global_position.x - global_position.x)
+
+	# 1) Defesa reativa: se o adversário ataca de perto, tenta defender
+	_ai_update_guard(p, dist, delta)
+	if _ai_guard_time > 0.0:
+		velocity.x = 0
+		if is_on_floor():
+			current_state = State.IDLE
+		return
+
+	# 2) Especial (só personagens que já têm)
+	if tem_especial() and _special_ready:
+		var r := cpu_special_range()
+		if dist >= r.x and dist <= r.y and randf() < p["special_chance"]:
+			try_special()
+			return
+
+	# 3) Movimento: aproxima, mantém distância e recua se ficar colado
+	if dist > AI_PREFERRED_DISTANCE + 25.0:
+		velocity.x = facing_dir * walk_speed * p["speed"]
+		current_state = State.WALK
+	elif dist < AI_MIN_DISTANCE:
+		velocity.x = -facing_dir * walk_speed * 0.5
 		current_state = State.WALK
 	else:
 		velocity.x = 0
-		if randf() < 0.04: # Frequência de ataque por frame de física
-			start_attack("punch")
-			
+		if is_on_floor():
+			current_state = State.IDLE
+
+	# 4) Ataque normal quando está no alcance
+	if dist <= 130.0 and randf() < p["attack_chance"]:
+		_ai_attack(dist)
+
+func _ai_update_guard(p: Dictionary, dist: float, delta: float) -> void:
+	if _ai_guard_time > 0.0:
+		_ai_guard_time -= delta
+	var threat: bool = opponent.is_attacking and dist < 170.0
+	if threat:
+		if not _ai_saw_threat:
+			_ai_saw_threat = true
+			_ai_react_left = p["reaction"]
+			_ai_will_block = randf() < p["block"]
+		_ai_react_left -= delta
+		if _ai_will_block and _ai_react_left <= 0.0 and _ai_guard_time <= 0.0:
+			_ai_guard_time = 0.35
+	else:
+		_ai_saw_threat = false
+
+func _ai_attack(dist: float) -> void:
+	var r := randf()
+	if cpu_difficulty == 0 or dist > 115.0:
+		# fácil: só soco/chute | longe: só o chute alcança
+		start_attack("kick" if (dist > 115.0 or r < 0.5) else "punch")
+	elif r < 0.35:
+		start_attack("punch")
+	elif r < 0.65:
+		start_attack("kick")
+	elif r < 0.83:
+		start_attack("crouch_punch")
+	else:
+		start_attack("crouch_kick")
