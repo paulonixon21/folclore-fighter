@@ -23,6 +23,10 @@ const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
 @export var special_projectile_offset: Vector2 = Vector2(90, -90)
 @export var special_projectile_hitbox_size: Vector2 = Vector2(80, 48)
 
+@export_group("Golpes")
+## Sobrescreve o dano base de um golpe. Ex.: {"kick": 18, "jump_kick": 20}
+@export var damage_overrides: Dictionary = {}
+
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
 
 const STATE_TO_ANIM := {
@@ -76,6 +80,67 @@ var facing_dir: int = 1 # 1 = direita, -1 = esquerda
 var can_move: bool = true
 var start_position: Vector2
 
+# ---------- IA da CPU ----------
+const CPU_ATTACK_RANGE := 130.0
+
+# 0 = fácil, 1 = médio, 2 = difícil
+# reaction: tempo até reagir a uma ameaça (menor = reflexo melhor)
+# block_chance: chance de defender uma ameaça percebida
+# think_*/close_*: tempo entre decisões (longe / perto do oponente)
+# aggression / attack_chance / special_chance: agressividade geral
+# speed: multiplicador da velocidade de andar
+# counter_chance: chance de contra-atacar logo depois de defender
+# pressure: bônus de agressividade por 1,5 s depois de acertar um golpe
+# punish: chance de punir um golpe errado do oponente (ele ficou vulnerável)
+# poke: chance de cortar o oponente que está andando na direção dela
+# evade: chance de pular um projétil que vem de longe (em vez de só defender)
+# antiair: chance (por reflexo) de bater em quem está caindo de um pulo
+# combo: chance de continuar batendo se o oponente está em hitstun / defendendo
+const CPU_PROFILES := {
+	0: {"reaction": 0.50, "block_chance": 0.20, "think_min": 0.60, "think_max": 1.10,
+		"aggression": 0.45, "attack_chance": 0.35, "special_chance": 0.15, "speed": 0.65,
+		"counter_chance": 0.0, "pressure": 0.0,
+		"close_min": 0.50, "close_max": 0.90, "punish": 0.0, "poke": 0.0,
+		"evade": 0.0, "antiair": 0.15, "combo": 0.0},
+	1: {"reaction": 0.22, "block_chance": 0.50, "think_min": 0.35, "think_max": 0.70,
+		"aggression": 0.70, "attack_chance": 0.60, "special_chance": 0.35, "speed": 0.85,
+		"counter_chance": 0.35, "pressure": 0.20,
+		"close_min": 0.20, "close_max": 0.40, "punish": 0.50, "poke": 0.25,
+		"evade": 0.35, "antiair": 0.30, "combo": 0.30},
+	2: {"reaction": 0.08, "block_chance": 0.75, "think_min": 0.15, "think_max": 0.40,
+		"aggression": 0.85, "attack_chance": 0.80, "special_chance": 0.50, "speed": 1.00,
+		"counter_chance": 0.70, "pressure": 0.30,
+		"close_min": 0.10, "close_max": 0.25, "punish": 0.90, "poke": 0.50,
+		"evade": 0.65, "antiair": 0.50, "combo": 0.60},
+}
+
+# Estilo da CPU para este personagem (muda no Inspetor de cada cena)
+@export_group("IA da CPU")
+@export_enum("balanced", "rushdown", "zoner") var cpu_style: String = "balanced"
+
+# Se o GameManager tiver uma variável "cpu_difficulty", ela é usada no _ready()
+var cpu_difficulty: int = 1
+var _cpu_plan: String = "approach"   # approach, retreat, wait
+var _cpu_think_timer: float = 0.0
+var _cpu_react_timer: float = 0.0
+var _cpu_threat_seen: bool = false
+var _cpu_will_block: bool = false
+var _cpu_block_until: int = 0
+var _cpu_counter_pending: bool = false
+var _cpu_counter_at: int = 0
+var _cpu_pressure_until: int = 0
+var _cpu_threat_times: Array = []
+var _cpu_reflex_timer: float = 0.0
+var _cpu_opp_was_attacking: bool = false
+var _cpu_opp_attack_since: int = 0
+# Humor: alterna entre fases agressivas e defensivas para a CPU não ser robótica
+var _cpu_mood: String = "aggressive"   # aggressive, defensive
+var _cpu_mood_timer: float = 0.0
+# Evitar projétil: só sorteia de novo depois deste instante (ms)
+var _cpu_evade_ready_at: int = 0
+# Variedade de golpes: lembra os últimos para não repetir sempre o mesmo
+var _cpu_last_attacks: Array = []
+
 @onready var visuals: Node2D = $Visuals
 @onready var pushbox_col: CollisionShape2D = $CollisionShape2D
 @onready var hurtbox_col: CollisionShape2D = $Visuals/Hurtbox/CollisionShape2D
@@ -90,6 +155,11 @@ var start_position: Vector2
 func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
+	if is_cpu:
+		# Usa a dificuldade escolhida no jogo, se o GameManager tiver essa variável
+		var gm_diff = GameManager.get("cpu_difficulty")
+		if gm_diff != null:
+			cpu_difficulty = clampi(int(gm_diff), 0, 2)
 	if pushbox_col.shape is RectangleShape2D:
 		pushbox_col.shape = pushbox_col.shape.duplicate()
 		_stand_push_size = (pushbox_col.shape as RectangleShape2D).size
@@ -115,11 +185,14 @@ func _physics_process(delta: float) -> void:
 		update_facing()
 		if current_state in [State.IDLE, State.WALK, State.CROUCH]:
 			if is_cpu:
-				process_cpu_ai()
+				process_cpu_ai(delta)
 			else:
 				process_player_input()
-		elif current_state == State.JUMP and not is_cpu:
-			process_air_input()
+		elif current_state == State.JUMP:
+			if is_cpu:
+				process_cpu_air()
+			else:
+				process_air_input()
 	else:
 		velocity.x = 0
 	move_and_slide()
@@ -241,6 +314,19 @@ func reset_fighter(pos: Vector2) -> void:
 	_special_ready = true
 	_air_attack_used = false
 	_block_crouched = false
+	_cpu_block_until = 0
+	_cpu_plan = "approach"
+	_cpu_threat_seen = false
+	_cpu_will_block = false
+	_cpu_counter_pending = false
+	_cpu_pressure_until = 0
+	_cpu_threat_times.clear()
+	_cpu_reflex_timer = 0.0
+	_cpu_opp_was_attacking = false
+	_cpu_mood = "aggressive"
+	_cpu_mood_timer = 0.0
+	_cpu_evade_ready_at = 0
+	_cpu_last_attacks.clear()
 	for p in get_tree().get_nodes_in_group("projectiles"):
 		if p is FighterProjectile and p.owner_fighter == self:
 			p.queue_free()
@@ -334,7 +420,8 @@ func start_attack(attack_name: String, posture: String = "stand") -> void:
 	_attack_seq += 1
 	var seq := _attack_seq
 	_attack_posture = posture
-	current_attack_damage = max(1, int(round(ATTACK_DAMAGE.get(attack_name, 10) * damage_multiplier)))
+	var base_damage: int = damage_overrides.get(attack_name, ATTACK_DAMAGE.get(attack_name, 10))
+	current_attack_damage = max(1, int(round(base_damage * damage_multiplier)))
 	_attack_has_hit = false
 	if posture != "air":
 		velocity.x = 0
@@ -390,9 +477,10 @@ func start_attack(attack_name: String, posture: String = "stand") -> void:
 		_finish_attack()
 
 func is_blocking() -> bool:
-	# Padrão Street Fighter: segurar para trás enquanto o oponente ataca defende
 	if is_cpu:
-		return randf() < 0.35 # IA tem 35% de chance de defender ao ser atacada
+		return Time.get_ticks_msec() < _cpu_block_until \
+			and current_state in [State.IDLE, State.WALK, State.CROUCH]
+	# Padrão Street Fighter: segurar para trás enquanto o oponente ataca defende
 	var back_action = player_prefix + ("left" if facing_dir == 1 else "right")
 	return Input.is_action_pressed(back_action) and current_state in [State.IDLE, State.WALK, State.CROUCH]
 
@@ -403,6 +491,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if target is BaseFighter and target != self:
 		_attack_has_hit = true
 		target.take_damage(current_attack_damage, facing_dir)
+		if is_cpu:
+			_cpu_on_hit()
 		hitbox.set_deferred("monitoring", false) # Evita acertar múltiplas vezes no mesmo golpe
 
 func take_damage(amount: int, knockback_dir: int) -> void:
@@ -415,6 +505,8 @@ func take_damage(amount: int, knockback_dir: int) -> void:
 
 	if blocking:
 		current_hp -= int(amount * 0.2)
+		if is_cpu:
+			_cpu_on_blocked()
 		velocity.x = knockback_dir * 120.0
 		_block_crouched = was_crouched
 		if current_hp <= 0:
@@ -473,16 +565,344 @@ func trigger_hitstop(duration: float, shake_camera: bool) -> void:
 	await get_tree().create_timer(0.08).timeout
 	visuals.modulate = Color.WHITE
 
-# IA simples provisória para testes
-func process_cpu_ai() -> void:
-	if not opponent:
-		return
-	var dist = abs(opponent.global_position.x - global_position.x)
-	if dist > 110:
-		velocity.x = facing_dir * (walk_speed * 0.8)
-		current_state = State.WALK
-	else:
+# ---------- IA da CPU ----------
+func process_cpu_ai(delta: float) -> void:
+	if opponent == null or opponent.current_state == State.KO:
 		velocity.x = 0
-		if randf() < 0.04: # Frequência de ataque por frame de física
-			start_attack("punch")
-			
+		current_state = State.IDLE
+		return
+
+	var p: Dictionary = CPU_PROFILES[clampi(cpu_difficulty, 0, 2)]
+	var dist: float = absf(opponent.global_position.x - global_position.x)
+
+	# Anota quando o oponente começou a atacar (usado para punir golpes errados)
+	var tick := Time.get_ticks_msec()
+	var opp_attacking: bool = opponent.current_state == State.ATTACK
+	if opp_attacking and not _cpu_opp_was_attacking:
+		_cpu_opp_attack_since = tick
+	_cpu_opp_was_attacking = opp_attacking
+
+	# Humor: de vez em quando a CPU alterna entre agressiva e defensiva
+	_cpu_update_mood(delta)
+
+	# 1) Defesa reativa: tem prioridade sobre tudo
+	_cpu_update_defense(delta, p, dist)
+
+	# Pular projétil que vem de longe (em vez de só ficar parada esperando)
+	if _cpu_try_evade_projectile(p, tick):
+		return
+
+	# Contra-ataque: logo depois de defender, quando o oponente termina a sequência
+	if _cpu_counter_pending:
+		var now := Time.get_ticks_msec()
+		if now > _cpu_counter_at + 700:
+			_cpu_counter_pending = false
+		elif now >= _cpu_counter_at and opponent.current_state != State.ATTACK:
+			_cpu_counter_pending = false
+			if dist <= CPU_ATTACK_RANGE + 30.0:
+				_cpu_block_until = 0
+				_cpu_attack(p)
+				return
+	if Time.get_ticks_msec() < _cpu_block_until:
+		velocity.x = 0
+		var low: bool = opponent.current_state == State.ATTACK and opponent._attack_posture == "crouch"
+		current_state = State.CROUCH if low else State.IDLE
+		return
+
+	# Reflexos rápidos (8 vezes por segundo): punir erro, anti-aéreo, combo e cortar aproximação
+	_cpu_reflex_timer -= delta
+	if _cpu_reflex_timer <= 0.0:
+		_cpu_reflex_timer = 0.12
+		if _cpu_reflex(p, dist, tick):
+			return
+
+	# 2) Decide o que fazer de tempos em tempos (mais rápido quando está perto)
+	_cpu_think_timer -= delta
+	if _cpu_think_timer <= 0.0:
+		if dist <= CPU_ATTACK_RANGE + 40.0:
+			_cpu_think_timer = randf_range(p["close_min"], p["close_max"])
+		else:
+			_cpu_think_timer = randf_range(p["think_min"], p["think_max"])
+		_cpu_decide(p, dist)
+		if current_state == State.ATTACK or current_state == State.JUMP:
+			return
+
+	# 3) Executa o plano atual (andar, recuar ou esperar)
+	_cpu_move(p, dist)
+
+func _cpu_update_mood(delta: float) -> void:
+	# No fácil a CPU não muda de humor
+	if cpu_difficulty < 1:
+		_cpu_mood = "aggressive"
+		return
+	_cpu_mood_timer -= delta
+	if _cpu_mood_timer > 0.0:
+		return
+	_cpu_mood_timer = randf_range(3.0, 6.0)
+	var defensive_chance := 0.30
+	match cpu_style:
+		"rushdown":
+			defensive_chance = 0.15
+		"zoner":
+			defensive_chance = 0.50
+	_cpu_mood = "defensive" if randf() < defensive_chance else "aggressive"
+
+func _cpu_update_defense(delta: float, p: Dictionary, dist: float) -> void:
+	var threat: bool = (opponent.current_state == State.ATTACK and dist < 260.0) \
+		or _cpu_incoming_projectile()
+	if threat and not _cpu_threat_seen:
+		# Acabou de perceber a ameaça: sorteia se vai defender e quando
+		_cpu_threat_seen = true
+		_cpu_react_timer = p["reaction"]
+		# Se o jogador está atacando muito, a CPU aprende e defende mais (médio/difícil)
+		var now := Time.get_ticks_msec()
+		_cpu_threat_times.append(now)
+		while _cpu_threat_times.size() > 0 and now - _cpu_threat_times[0] > 4000:
+			_cpu_threat_times.pop_front()
+		var bonus := 0.0
+		if cpu_difficulty >= 1:
+			bonus = minf(0.25, 0.08 * maxi(0, _cpu_threat_times.size() - 2))
+		# Com pouca vida e no difícil, joga mais seguro
+		if cpu_difficulty >= 2 and float(current_hp) / float(max_hp) < 0.25:
+			bonus += 0.10
+		# Na fase defensiva, defende mais
+		if _cpu_mood == "defensive":
+			bonus += 0.10
+		_cpu_will_block = randf() < minf(0.95, p["block_chance"] + bonus)
+	elif not threat:
+		_cpu_threat_seen = false
+		_cpu_will_block = false
+	if _cpu_threat_seen and _cpu_will_block:
+		_cpu_react_timer -= delta
+		if _cpu_react_timer <= 0.0:
+			_cpu_block_until = Time.get_ticks_msec() + 400
+			_cpu_will_block = false
+
+# Distância (em x) do projétil inimigo mais próximo que vem na minha direção.
+# Retorna -1.0 se não há nenhum.
+func _cpu_nearest_projectile_dist() -> float:
+	var best := -1.0
+	for pr in get_tree().get_nodes_in_group("projectiles"):
+		if pr is FighterProjectile and pr.owner_fighter != self and not pr._has_hit:
+			var dx: float = global_position.x - pr.global_position.x
+			if int(signf(dx)) == pr.direction and absf(dx) < 320.0:
+				if best < 0.0 or absf(dx) < best:
+					best = absf(dx)
+	return best
+
+func _cpu_incoming_projectile() -> bool:
+	return _cpu_nearest_projectile_dist() >= 0.0
+
+# Se um projétil vem de longe, às vezes pula por cima dele. Retorna true se pulou.
+func _cpu_try_evade_projectile(p: Dictionary, tick: int) -> bool:
+	if cpu_difficulty < 1 or not is_on_floor():
+		return false
+	if tick < _cpu_evade_ready_at or tick < _cpu_block_until:
+		return false
+	var d := _cpu_nearest_projectile_dist()
+	# Janela boa para pular: nem perto demais (não dá tempo), nem longe demais
+	if d < 200.0 or d > 320.0:
+		return false
+	# Sorteia uma vez por projétil (espera um pouco antes de sortear de novo)
+	_cpu_evade_ready_at = tick + 700
+	if randf() >= p["evade"]:
+		return false
+	_cpu_will_block = false
+	_cpu_threat_seen = true
+	_cpu_jump_in()
+	return true
+
+func _cpu_decide(p: Dictionary, dist: float) -> void:
+	var aggression: float = p["aggression"]
+	var attack_chance: float = p["attack_chance"]
+	var special_chance: float = p["special_chance"]
+	var retreat_bias := 0.5
+	match cpu_style:
+		"rushdown":
+			aggression += 0.15
+			attack_chance += 0.10
+			retreat_bias = 0.25
+		"zoner":
+			aggression -= 0.20
+			special_chance *= 1.6
+			retreat_bias = 0.8
+	# Humor defensivo: mais cautelosa, recua mais
+	if _cpu_mood == "defensive":
+		aggression -= 0.25
+		attack_chance -= 0.15
+		retreat_bias = minf(1.0, retreat_bias + 0.2)
+	# Situação de vida (médio/difícil): vai para cima se o oponente está quase morrendo
+	if cpu_difficulty >= 1:
+		var opp_ratio := float(opponent.current_hp) / float(maxi(1, opponent.max_hp))
+		var my_ratio := float(current_hp) / float(maxi(1, max_hp))
+		if opp_ratio < 0.25:
+			aggression += 0.15
+			attack_chance += 0.15
+		elif my_ratio < 0.25 and cpu_difficulty >= 2:
+			retreat_bias = minf(1.0, retreat_bias + 0.2)
+	# Pressão: depois de acertar um golpe, continua atacando
+	if Time.get_ticks_msec() < _cpu_pressure_until:
+		attack_chance += p["pressure"]
+		retreat_bias = 0.0
+	aggression = clampf(aggression, 0.05, 0.95)
+	attack_chance = clampf(attack_chance, 0.05, 0.95)
+
+	# Especial de projétil à distância
+	if dist > 220.0 and _has_ranged_special() and _special_ready and randf() < special_chance:
+		try_special()
+		return
+	if dist > CPU_ATTACK_RANGE:
+		var r := randf()
+		if r < aggression:
+			_cpu_plan = "approach"
+		elif r < aggression + 0.10 and is_on_floor():
+			_cpu_jump_in()
+		else:
+			_cpu_plan = "wait"
+	else:
+		# Encurralada no canto: às vezes pula por cima do oponente
+		if _cpu_cornered() and is_on_floor() and randf() < 0.3:
+			_cpu_jump_in()
+			return
+		if randf() < attack_chance:
+			_cpu_attack(p)
+		else:
+			_cpu_plan = "retreat" if randf() < retreat_bias else "wait"
+
+func _cpu_reflex(p: Dictionary, dist: float, tick: int) -> bool:
+	if dist > CPU_ATTACK_RANGE + 60.0:
+		return false
+	# Punir: o oponente atacou, não acertou ninguém e está se recuperando
+	if opponent.current_state == State.ATTACK \
+			and tick - _cpu_opp_attack_since > 220 \
+			and not opponent.hitbox.monitoring \
+			and not opponent._attack_has_hit \
+			and dist <= CPU_ATTACK_RANGE + 40.0 \
+			and randf() < p["punish"]:
+		start_attack("kick" if randf() < 0.5 else "punch", "stand")
+		return true
+	# Anti-aéreo: o oponente está caindo de um pulo bem em cima de mim
+	if opponent.current_state == State.JUMP \
+			and opponent.velocity.y > -100.0 \
+			and dist <= CPU_ATTACK_RANGE + 30.0 \
+			and randf() < p["antiair"]:
+		start_attack("punch", "stand")
+		return true
+	# Continuar o combo: o oponente está atordoado (ou defendendo) bem na minha frente
+	if dist <= CPU_ATTACK_RANGE + 20.0:
+		var combo_chance: float = p["combo"]
+		if opponent.current_state == State.BLOCK:
+			combo_chance *= 0.6
+		if (opponent.current_state == State.HITSTUN or opponent.current_state == State.BLOCK) \
+				and randf() < combo_chance:
+			_cpu_pick_attack()
+			return true
+	# Cortar a aproximação: o oponente está andando na minha direção
+	if opponent.current_state == State.WALK \
+			and opponent.velocity.x * facing_dir < 0.0 \
+			and dist <= CPU_ATTACK_RANGE + 50.0 \
+			and randf() < p["poke"]:
+		start_attack("kick" if randf() < 0.6 else "punch", "stand")
+		return true
+	return false
+
+func _cpu_cornered() -> bool:
+	var screen_w: float = get_viewport_rect().size.x
+	return global_position.x < 100.0 or global_position.x > screen_w - 100.0
+
+func _cpu_on_blocked() -> void:
+	var p: Dictionary = CPU_PROFILES[clampi(cpu_difficulty, 0, 2)]
+	if randf() < p["counter_chance"]:
+		_cpu_counter_pending = true
+		_cpu_counter_at = Time.get_ticks_msec() + 250
+
+func _cpu_on_hit() -> void:
+	var p: Dictionary = CPU_PROFILES[clampi(cpu_difficulty, 0, 2)]
+	if p["pressure"] > 0.0:
+		_cpu_pressure_until = Time.get_ticks_msec() + 1500
+		_cpu_think_timer = 0.05
+
+# Escolhe um golpe no chão evitando repetir sempre o mesmo
+func _cpu_pick_attack() -> void:
+	var options := [
+		{"name": "punch", "posture": "stand", "w": 35.0},
+		{"name": "kick", "posture": "stand", "w": 35.0},
+		{"name": "crouch_punch", "posture": "crouch", "w": 15.0},
+		{"name": "crouch_kick", "posture": "crouch", "w": 15.0},
+	]
+	var total := 0.0
+	for o in options:
+		# Golpe usado recentemente pesa menos (menos previsível)
+		if o["name"] in _cpu_last_attacks:
+			o["w"] = float(o["w"]) * 0.35
+		total += float(o["w"])
+	var roll := randf() * total
+	var chosen: Dictionary = options[0]
+	for o in options:
+		roll -= float(o["w"])
+		if roll <= 0.0:
+			chosen = o
+			break
+	_cpu_last_attacks.append(chosen["name"])
+	if _cpu_last_attacks.size() > 2:
+		_cpu_last_attacks.pop_front()
+	start_attack(chosen["name"], chosen["posture"])
+
+func _cpu_attack(p: Dictionary) -> void:
+	# Anti-aéreo: se o jogador está pulando em cima, soca
+	if opponent.current_state == State.JUMP and randf() < 0.6:
+		start_attack("punch", "stand")
+		return
+	# Especial corpo a corpo (se o personagem tiver um sem projétil)
+	if _special_ready and _has_melee_special() and randf() < p["special_chance"]:
+		try_special()
+		return
+	_cpu_pick_attack()
+	# Depois de atacar, às vezes recua para não ficar só trocando golpes
+	if randf() < 0.35:
+		_cpu_plan = "retreat"
+
+func _cpu_move(p: Dictionary, dist: float) -> void:
+	var screen_w: float = get_viewport_rect().size.x
+	match _cpu_plan:
+		"approach":
+			if dist > CPU_ATTACK_RANGE - 20.0:
+				velocity.x = facing_dir * walk_speed * p["speed"]
+				current_state = State.WALK
+			else:
+				velocity.x = 0
+				current_state = State.IDLE
+				_cpu_plan = "wait"
+		"retreat":
+			var back: int = -facing_dir
+			var next_x: float = global_position.x + back * 60.0
+			if next_x < 80.0 or next_x > screen_w - 80.0:
+				velocity.x = 0
+				current_state = State.IDLE
+				_cpu_plan = "wait"
+			else:
+				velocity.x = back * walk_speed * p["speed"] * 0.8
+				current_state = State.WALK
+		_:
+			velocity.x = 0
+			current_state = State.IDLE
+
+func _cpu_jump_in() -> void:
+	sfx_pulo.play()
+	velocity.x = facing_dir * walk_speed
+	velocity.y = jump_force
+	current_state = State.JUMP
+
+func process_cpu_air() -> void:
+	if _air_attack_used or opponent == null:
+		return
+	var dist: float = absf(opponent.global_position.x - global_position.x)
+	if dist < 150.0 and randf() < 0.03 * (cpu_difficulty + 1):
+		_air_attack_used = true
+		start_attack("jump_kick" if randf() < 0.6 else "jump_punch", "air")
+
+func _has_ranged_special() -> bool:
+	return special_projectile_texture != null and special_projectile_anims != null
+
+func _has_melee_special() -> bool:
+	return not _has_ranged_special() and anim.has_animation("special")
