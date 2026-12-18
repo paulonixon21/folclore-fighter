@@ -29,6 +29,12 @@ const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
 ## Sobrescreve o dano base de um golpe. Ex.: {"kick": 18, "jump_kick": 20}
 @export var damage_overrides: Dictionary = {}
 
+@export_group("Colisão entre lutadores")
+## Impulso para cima ao pisar na cabeça do oponente (quique leve)
+@export var head_bounce_speed: float = 280.0
+## Velocidade horizontal ao escorregar para fora da cabeça do oponente
+@export var slide_off_speed: float = 340.0
+
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
 
 const COMBO_WINDOW_TIME := 0.38
@@ -85,6 +91,10 @@ var _stand_hurt_size: Vector2 = Vector2(92, 195)
 var _stand_hurt_pos: Vector2 = Vector2(0, -87.5)
 var _default_hitbox_size: Vector2 = Vector2(95, 75)
 var _default_hitbox_pos: Vector2 = Vector2(90, -105)
+
+# Lutador em cima do qual estou pisando (null = nenhum). Atualizado a cada frame.
+var _on_fighter: BaseFighter = null
+var _was_on_fighter: bool = false
 
 var current_hp: int
 var opponent: BaseFighter = null
@@ -190,6 +200,7 @@ func _ready() -> void:
 	update_animation()
 
 func _physics_process(delta: float) -> void:
+	_on_fighter = _find_fighter_underfoot()
 	apply_gravity(delta)
 
 	if current_state != State.ATTACK and _combo_window_timer > 0.0:
@@ -217,9 +228,52 @@ func _physics_process(delta: float) -> void:
 					_queued_combo_family = _combo_family
 	else:
 		velocity.x = 0
+	_slide_off_fighter()
 	move_and_slide()
 	update_boxes()
 	update_animation()
+
+# Procura (nas colisões do último move_and_slide) outro lutador sob os meus pés
+func _find_fighter_underfoot() -> BaseFighter:
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var other := col.get_collider() as BaseFighter
+		# normal.y < -0.5 = superfície de "chão" (eu estou em cima dele)
+		if other != null and other != self and col.get_normal().y < -0.5:
+			return other
+	return null
+
+# Ao cair na cabeça do oponente: dá um quique leve e escorrega para o lado,
+# em vez de ficar preso em cima dele.
+func _slide_off_fighter() -> void:
+	if _on_fighter == null:
+		_was_on_fighter = false
+		return
+
+	# Não deixa o personagem "assumir o controle" em pé na cabeça do outro
+	if current_state in [State.IDLE, State.WALK, State.CROUCH]:
+		current_state = State.JUMP
+
+	# Só reage no primeiro frame de contato; depois o movimento segue a física normal
+	if _was_on_fighter:
+		return
+	_was_on_fighter = true
+
+	# Direção: para o lado em que estou em relação ao oponente.
+	# Se estou quase exatamente em cima, mantém o embalo do pulo (ou volta pelo lado de onde veio).
+	var offset_x := global_position.x - _on_fighter.global_position.x
+	var dir := signf(offset_x)
+	if absf(offset_x) < 8.0:
+		dir = signf(velocity.x) if velocity.x != 0.0 else -float(facing_dir)
+	if is_on_wall():
+		dir = signf(get_wall_normal().x) # encostado na parede: escorrega para o lado livre
+
+	# Se já vinha na mesma direção, mantém a velocidade que tinha
+	var speed := slide_off_speed
+	if signf(velocity.x) == dir:
+		speed = maxf(speed, absf(velocity.x))
+	velocity.x = dir * speed
+	velocity.y = -head_bounce_speed
 
 func _set_box(col: CollisionShape2D, size: Vector2, pos: Vector2) -> void:
 	if col.shape is RectangleShape2D:
@@ -258,7 +312,8 @@ func _on_animation_finished(_anim_name: StringName) -> void:
 		_finish_attack()
 
 func apply_gravity(delta: float) -> void:
-	if not is_on_floor():
+	# Pisar em outro lutador não conta como pousar: continua "no ar" até chegar ao chão de verdade
+	if not is_on_floor() or _on_fighter != null:
 		velocity.y += gravity * delta
 	else:
 		_air_attack_used = false
@@ -977,4 +1032,3 @@ func _has_ranged_special() -> bool:
 
 func _has_melee_special() -> bool:
 	return not _has_ranged_special() and anim.has_animation("special")
-			
