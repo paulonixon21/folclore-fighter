@@ -1,17 +1,19 @@
 extends Control
 
 var stage_buttons: Array[Button] = []
-var stage_names: Array[String] = ["Floresta", "BeiraRio", "Caverna"]
+var stage_names: Array[String] = ["Floresta", "BeiraMar", "Caverna", "Dunas"]
 var current_index: int = 0
 var overlays: Array[Control] = []
 
 const COLOR_P1 := Color(0.15, 0.75, 1.0, 1.0)
+const SELECTION_FRAME: Texture2D = preload("res://assets/ui/selection_frame.png")
 
 func _ready() -> void:
 	stage_buttons = [
 		$HBoxContainer/BtnFloresta,
-		$HBoxContainer/BtnBeiraRio,
-		$HBoxContainer/BtnCaverna
+		$HBoxContainer/BtnBeiraMar,
+		$HBoxContainer/BtnCaverna,
+		$HBoxContainer/BtnDunas
 	]
 	
 	for i in range(stage_buttons.size()):
@@ -48,8 +50,15 @@ func redraw_borders() -> void:
 func _draw_p1_border(ov: Control, index: int) -> void:
 	if index != current_index:
 		return
-	var rect = Rect2(Vector2.ZERO, ov.size)
-	ov.draw_rect(rect.grow(-3.0), COLOR_P1, false, 6.0)
+
+	var rect := Rect2(Vector2.ZERO, ov.size)
+
+	ov.draw_texture_rect(
+		SELECTION_FRAME,
+		rect,
+		false,
+		COLOR_P1
+	)
 
 func _on_btn_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/CharacterSelect.tscn")

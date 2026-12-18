@@ -8,5 +8,5 @@ max_hp = 180
 walk_speed = 330.0
 damage_multiplier = 1.2
 
-[node name="Sprite2D" parent="Visuals" index="0"]
+[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 texture = ExtResource("2_cuca")

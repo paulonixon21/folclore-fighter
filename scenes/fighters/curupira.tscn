@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
 [ext_resource type="Texture2D" uid="uid://c8htvawc4cp28" path="res://assets/sprites/curupira/curupira_sheet.png" id="2_curupira_sheet"]
-[ext_resource type="AnimationLibrary" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
+[ext_resource type="AnimationLibrary" uid="uid://gmrwcygmf308" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
 [ext_resource type="Texture2D" uid="uid://c1obktau5o5wu" path="res://assets/sprites/curupira/curupira_fireball.png" id="4_curupira_fb_tex"]
 [ext_resource type="AnimationLibrary" path="res://assets/sprites/curupira/curupira_fireball_anims.tres" id="5_curupira_fb_anims"]
 

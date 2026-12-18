@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://brra814a4sh8i"]
+
+[ext_resource type="FontFile" uid="uid://b6gu3st17bnxh" path="res://assets/ui/fonts/Cinzel-VariableFont_wght.ttf" id="1_ux23w"]
+
+[resource]
+base_font = ExtResource("1_ux23w")
+variation_opentype = {
+2003265652: 900
+}

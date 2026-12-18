@@ -276,7 +276,7 @@ func _finish_attack() -> void:
 		current_state = State.IDLE
 
 func try_special() -> void:
-	if not _special_ready:
+	if not _special_ready or not is_on_floor():
 		return
 	if current_state in [State.ATTACK, State.KO, State.HITSTUN, State.BLOCK]:
 		return
