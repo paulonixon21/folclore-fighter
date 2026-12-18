@@ -1,6 +1,8 @@
 extends CharacterBody2D
 class_name BaseFighter
 
+const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
+
 @export var player_prefix: String = "p1_" # Mudar para "p2_" no segundo jogador
 @export var is_cpu: bool = false
 
@@ -10,6 +12,16 @@ class_name BaseFighter
 @export var walk_speed: float = 260.0
 @export var jump_force: float = -620.0
 @export var gravity: float = 1600.0
+@export var damage_multiplier: float = 1.0 # balanceamento: 0.9 = mais leve, 1.2 = mais forte
+
+@export_group("Especial")
+@export var special_cooldown: float = 3.0
+@export var special_projectile_texture: Texture2D = null
+@export var special_projectile_anims: AnimationLibrary = null
+@export var special_projectile_speed: float = 520.0
+@export var special_projectile_spawn_delay: float = 0.22
+@export var special_projectile_offset: Vector2 = Vector2(90, -90)
+@export var special_projectile_hitbox_size: Vector2 = Vector2(80, 48)
 
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
 
@@ -21,6 +33,16 @@ const STATE_TO_ANIM := {
 	State.BLOCK: "block",
 	State.HITSTUN: "hitstun",
 	State.KO: "ko",
+}
+
+const ATTACK_DAMAGE := {
+	"punch": 10,
+	"kick": 15,
+	"crouch_punch": 12,
+	"crouch_kick": 14,
+	"jump_punch": 12,
+	"jump_kick": 16,
+	"special": 22,
 }
 
 const ATTACK_HITBOX_CONFIG := {
@@ -36,6 +58,10 @@ var _attack_posture: String = "stand"
 var _air_attack_used: bool = false
 var _attack_seq: int = 0
 var _block_crouched: bool = false
+var _special_ready: bool = true
+var _special_seq: int = 0
+var current_attack_damage: int = 10
+var _attack_has_hit: bool = false
 
 var _stand_push_size: Vector2 = Vector2(76, 190)
 var _stand_push_pos: Vector2 = Vector2(0, -85)
@@ -178,7 +204,7 @@ func process_player_input() -> void:
 			start_attack("kick", "stand")
 		return
 	elif Input.is_action_just_pressed(player_prefix + "special"):
-		start_attack("special", "stand")
+		try_special()
 		return
 
 	# Pulo
@@ -204,8 +230,13 @@ func process_player_input() -> void:
 
 func reset_fighter(pos: Vector2) -> void:
 	_cancel_attack()
+	_special_seq += 1
+	_special_ready = true
 	_air_attack_used = false
 	_block_crouched = false
+	for p in get_tree().get_nodes_in_group("projectiles"):
+		if p is FighterProjectile and p.owner_fighter == self:
+			p.queue_free()
 	global_position = pos
 	velocity = Vector2.ZERO
 	current_hp = max_hp
@@ -220,6 +251,8 @@ func reset_fighter(pos: Vector2) -> void:
 func _cancel_attack() -> void:
 	_attack_seq += 1
 	_attack_posture = "stand"
+	_attack_has_hit = false
+	current_attack_damage = 0
 	hitbox.set_deferred("monitoring", false)
 	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	if has_node("Visuals/Hitbox/ColorRect"):
@@ -227,6 +260,8 @@ func _cancel_attack() -> void:
 
 func _finish_attack() -> void:
 	_attack_posture = "stand"
+	_attack_has_hit = false
+	current_attack_damage = 0
 	hitbox.set_deferred("monitoring", false)
 	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	if has_node("Visuals/Hitbox/ColorRect"):
@@ -240,10 +275,59 @@ func _finish_attack() -> void:
 	else:
 		current_state = State.IDLE
 
+func try_special() -> void:
+	if not _special_ready:
+		return
+	if current_state in [State.ATTACK, State.KO, State.HITSTUN, State.BLOCK]:
+		return
+	_special_ready = false
+	_special_seq += 1
+	var seq := _special_seq
+	usar_especial()
+	await get_tree().create_timer(special_cooldown).timeout
+	if seq == _special_seq:
+		_special_ready = true
+
+func usar_especial() -> void:
+	if special_projectile_texture != null and special_projectile_anims != null:
+		start_attack("special", "stand")
+		var seq := _attack_seq
+		var proj_damage := current_attack_damage
+		await get_tree().create_timer(special_projectile_spawn_delay).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
+		_spawn_special_projectile(proj_damage)
+	elif anim.has_animation("special"):
+		start_attack("special", "stand")
+	else:
+		print("Especial ainda não implementado em ", name)
+
+func _spawn_special_projectile(proj_damage: int) -> void:
+	var proj := PROJECTILE_SCENE.instantiate() as FighterProjectile
+	if proj == null:
+		return
+	var parent_node := get_parent()
+	if parent_node == null:
+		proj.queue_free()
+		return
+	parent_node.add_child(proj)
+	proj.global_position = global_position + Vector2(special_projectile_offset.x * facing_dir, special_projectile_offset.y)
+	proj.setup(
+		self,
+		facing_dir,
+		special_projectile_speed,
+		proj_damage,
+		special_projectile_texture,
+		special_projectile_anims,
+		special_projectile_hitbox_size
+	)
+
 func start_attack(attack_name: String, posture: String = "stand") -> void:
 	_attack_seq += 1
 	var seq := _attack_seq
 	_attack_posture = posture
+	current_attack_damage = max(1, int(round(ATTACK_DAMAGE.get(attack_name, 10) * damage_multiplier)))
+	_attack_has_hit = false
 	if posture != "air":
 		velocity.x = 0
 	current_state = State.ATTACK
@@ -299,9 +383,12 @@ func is_blocking() -> bool:
 	return Input.is_action_pressed(back_action) and current_state in [State.IDLE, State.WALK, State.CROUCH]
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
+	if current_state != State.ATTACK or _attack_has_hit:
+		return
 	var target = area.get_parent().get_parent() # Sobe de Hurtbox -> Visuals -> BaseFighter
 	if target is BaseFighter and target != self:
-		target.take_damage(10, facing_dir)
+		_attack_has_hit = true
+		target.take_damage(current_attack_damage, facing_dir)
 		hitbox.set_deferred("monitoring", false) # Evita acertar múltiplas vezes no mesmo golpe
 
 func take_damage(amount: int, knockback_dir: int) -> void:
