@@ -65,4 +65,5 @@ func _on_btn_back_pressed() -> void:
 
 func _on_stage_selected(stage_name: String) -> void:
 	GameManager.selected_stage = stage_name
+	GameManager.play_select()
 	get_tree().change_scene_to_file("res://scenes/BattleScene.tscn")

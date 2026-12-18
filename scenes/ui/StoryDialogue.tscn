@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://ddhgnoell4lst" path="res://assets/ui/textures/story_dialogue_panel.png" id="3_moj8g"]
 [ext_resource type="Texture2D" uid="uid://bg2trov4yg47s" path="res://assets/ui/textures/portrait_background.png" id="4_3vlmm"]
 [ext_resource type="Texture2D" uid="uid://ccfq4agdumusp" path="res://assets/ui/textures/portrait_frame.png" id="5_gtofx"]
+[ext_resource type="AudioStream" uid="uid://divpm3t2rtam1" path="res://sounds/PossivelSomDialogo002.mp3" id="6_moj8g"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bsu3s"]
 texture = ExtResource("3_moj8g")
@@ -104,3 +105,6 @@ offset_right = 764.0
 offset_bottom = 227.0
 theme_override_font_sizes/font_size = 20
 text = "Continuar"
+
+[node name="SfxDialogue" type="AudioStreamPlayer" parent="." unique_id=695253365]
+stream = ExtResource("6_moj8g")

@@ -121,6 +121,7 @@ func move_cursor(current_idx: int, dx: int, dy: int) -> int:
 	return next_idx
 
 func confirm_p1() -> void:
+	GameManager.play_selectPersonagem()
 	if buttons[p1_index].disabled:
 		return
 	var chosen = char_ids[p1_index]
@@ -141,6 +142,7 @@ func confirm_p1() -> void:
 	check_both_ready()
 
 func confirm_p2() -> void:
+	GameManager.play_selectPersonagem()
 	if buttons[p2_index].disabled:
 		return
 	GameManager.p2_character = char_ids[p2_index]
