@@ -22,7 +22,7 @@ position = Vector2(0, -132.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_cuca_sheet")
 hframes = 4
-vframes = 6
+vframes = 18
 frame = 0
 
 [node name="AnimationPlayer" parent="." index="2"]
