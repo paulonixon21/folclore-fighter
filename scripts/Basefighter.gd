@@ -10,7 +10,7 @@ const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
 @export_group("Stats")
 @export var max_hp: int = 200
 @export var walk_speed: float = 260.0
-@export var jump_force: float = -620.0
+@export var jump_force: float = -850.0
 @export var gravity: float = 1600.0
 @export var damage_multiplier: float = 1.0 # balanceamento: 0.9 = mais leve, 1.2 = mais forte
 
