@@ -135,6 +135,12 @@ func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
 	
+	# Cada lutador precisa ter as PRÓPRIAS formas de colisão. Sem isso, os dois
+	# compartilham o mesmo recurso e um agachar muda o tamanho da caixa do outro.
+	if pushbox_col.shape != null:
+		pushbox_col.shape = pushbox_col.shape.duplicate()
+	if hurtbox_col.shape != null:
+		hurtbox_col.shape = hurtbox_col.shape.duplicate()
 	if hitbox_shape.shape != null:
 		hitbox_shape.shape = hitbox_shape.shape.duplicate()
 		
@@ -154,8 +160,6 @@ func _physics_process(delta: float) -> void:
 				process_cpu_ai()
 			else:
 				process_player_input()
-		elif current_state == State.JUMP and not is_cpu:
-			process_air_input()
 	else:
 		velocity.x = 0
 	move_and_slide()
@@ -224,6 +228,7 @@ func process_air_input() -> void:
 	elif Input.is_action_just_pressed(player_prefix + "kick"):
 		_air_attack_used = true
 		start_attack("jump_kick")
+
 
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")

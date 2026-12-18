@@ -45,5 +45,5 @@ shape = SubResource("RectangleShape2D_d2p6b")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=387947680]
 
-[node name="SfxPunch" type="AudioStreamPlayer" parent="." unique_id=1982984336]
+[node name="SfxPunch" type="AudioStreamPlayer" parent="." unique_id=62768042]
 stream = ExtResource("3_ut4jd")
