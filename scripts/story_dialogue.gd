@@ -13,6 +13,7 @@ const PORTRAITS := {
 @onready var speaker_label: Label = $DialoguePanel/SpeakerLabel
 @onready var text_label: Label = $DialoguePanel/TextLabel
 @onready var next_button: Button = $DialoguePanel/NextButton
+@onready var sfx_dialogue: AudioStreamPlayer = $SfxDialogue
 
 const CHARS_PER_SECOND := 45.0
 
@@ -62,6 +63,8 @@ func _start_typewriter() -> void:
 	text_label.visible_ratio = 0.0
 
 	var duration := text_label.text.length() / CHARS_PER_SECOND
+	
+	sfx_dialogue.play()
 
 	typing_tween = create_tween()
 	typing_tween.tween_property(
@@ -70,6 +73,7 @@ func _start_typewriter() -> void:
 		1.0,
 		duration
 	)
+	typing_tween.finished.connect(func(): sfx_dialogue.stop())
 
 func load_dialogue_lines() -> void:
 	var battle = GameManager.story_battles[GameManager.story_step]
@@ -121,7 +125,8 @@ func _on_next_pressed() -> void:
 		typing_tween.kill()
 		text_label.visible_ratio = 1.0
 		return
-
+		
+	sfx_dialogue.stop()
 	current_line_index += 1
 	show_current_line()
 	

@@ -84,6 +84,8 @@ var start_position: Vector2
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
 @onready var sfx_punch: AudioStreamPlayer = $SfxPunch
+@onready var sfx_pulo: AudioStreamPlayer = $SfxPulo
+@onready var sfx_special: AudioStreamPlayer = $SfxEspecial
 
 func _ready() -> void:
 	start_position = global_position
@@ -213,6 +215,7 @@ func process_player_input() -> void:
 
 	# Pulo
 	if Input.is_action_just_pressed(player_prefix + "up") and is_on_floor():
+		sfx_pulo.play()
 		velocity.x = dir_x * walk_speed
 		velocity.y = jump_force
 		current_state = State.JUMP
@@ -336,8 +339,12 @@ func start_attack(attack_name: String, posture: String = "stand") -> void:
 	if posture != "air":
 		velocity.x = 0
 	current_state = State.ATTACK
-	sfx_punch.pitch_scale = randf_range(0.9, 1.1) # leve variação de tom (opcional)
-	sfx_punch.play()
+	if "special" in attack_name:
+		
+		sfx_special.play()
+	else:
+		sfx_punch.pitch_scale = randf_range(0.9, 1.1) # leve variação de tom (opcional)
+		sfx_punch.play()
 	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	update_boxes()
 	if anim.has_animation(attack_name):
