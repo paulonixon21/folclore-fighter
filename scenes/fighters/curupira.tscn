@@ -21,7 +21,7 @@ position = Vector2(0, -122.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_curupira_sheet")
 hframes = 4
-vframes = 14
+vframes = 18
 frame = 0
 
 [node name="AnimationPlayer" parent="." index="2"]

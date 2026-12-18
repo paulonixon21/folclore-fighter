@@ -22,8 +22,12 @@ const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
 @export var special_projectile_spawn_delay: float = 0.22
 @export var special_projectile_offset: Vector2 = Vector2(90, -90)
 @export var special_projectile_hitbox_size: Vector2 = Vector2(80, 48)
+@export var special_projectile_angle_deg: float = 0.0
+@export var special_projectile_gravity: float = 0.0
 
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
+
+const COMBO_WINDOW_TIME := 0.38
 
 const STATE_TO_ANIM := {
 	State.IDLE: "idle",
@@ -37,7 +41,11 @@ const STATE_TO_ANIM := {
 
 const ATTACK_DAMAGE := {
 	"punch": 10,
+	"punch_2": 12,
+	"punch_3": 16,
 	"kick": 15,
+	"kick_2": 17,
+	"kick_3": 21,
 	"crouch_punch": 12,
 	"crouch_kick": 14,
 	"jump_punch": 12,
@@ -62,6 +70,10 @@ var _special_ready: bool = true
 var _special_seq: int = 0
 var current_attack_damage: int = 10
 var _attack_has_hit: bool = false
+var _combo_family: String = ""
+var _combo_step: int = 0
+var _combo_window_timer: float = 0.0
+var _queued_combo_family: String = ""
 
 var _stand_push_size: Vector2 = Vector2(76, 190)
 var _stand_push_pos: Vector2 = Vector2(0, -85)
@@ -107,6 +119,13 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	apply_gravity(delta)
 
+	if current_state != State.ATTACK and _combo_window_timer > 0.0:
+		_combo_window_timer = max(0.0, _combo_window_timer - delta)
+		if _combo_window_timer <= 0.0:
+			_combo_family = ""
+			_combo_step = 0
+			_queued_combo_family = ""
+
 	if can_move:
 		update_facing()
 		if current_state in [State.IDLE, State.WALK, State.CROUCH]:
@@ -116,6 +135,10 @@ func _physics_process(delta: float) -> void:
 				process_player_input()
 		elif current_state == State.JUMP and not is_cpu:
 			process_air_input()
+		elif current_state == State.ATTACK and not is_cpu and _attack_posture == "stand" and _combo_family != "":
+			if _combo_step < 3 and Input.is_action_just_pressed(player_prefix + _combo_family):
+				if anim.has_animation(_combo_anim_name(_combo_family, _combo_step + 1)):
+					_queued_combo_family = _combo_family
 	else:
 		velocity.x = 0
 	move_and_slide()
@@ -186,6 +209,26 @@ func process_air_input() -> void:
 		_air_attack_used = true
 		start_attack("jump_kick", "air")
 
+func _combo_anim_name(family: String, step: int) -> String:
+	return family if step <= 1 else "%s_%d" % [family, step]
+
+func _reset_combo() -> void:
+	_combo_family = ""
+	_combo_step = 0
+	_combo_window_timer = 0.0
+	_queued_combo_family = ""
+
+func _start_combo_attack(family: String) -> void:
+	_queued_combo_family = ""
+	var next_step := 1
+	if _combo_family == family and _combo_window_timer > 0.0 and _combo_step >= 1 and _combo_step < 3:
+		if anim.has_animation(_combo_anim_name(family, _combo_step + 1)):
+			next_step = _combo_step + 1
+	_combo_family = family
+	_combo_step = next_step
+	_combo_window_timer = 0.0
+	start_attack(_combo_anim_name(family, next_step), "stand")
+
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")
 	var crouch = Input.is_action_pressed(player_prefix + "down")
@@ -193,15 +236,17 @@ func process_player_input() -> void:
 	# Ataques (em pé ou agachado)
 	if Input.is_action_just_pressed(player_prefix + "punch"):
 		if crouch and is_on_floor():
+			_reset_combo()
 			start_attack("crouch_punch", "crouch")
 		else:
-			start_attack("punch", "stand")
+			_start_combo_attack("punch")
 		return
 	elif Input.is_action_just_pressed(player_prefix + "kick"):
 		if crouch and is_on_floor():
+			_reset_combo()
 			start_attack("crouch_kick", "crouch")
 		else:
-			start_attack("kick", "stand")
+			_start_combo_attack("kick")
 		return
 	elif Input.is_action_just_pressed(player_prefix + "special"):
 		try_special()
@@ -209,6 +254,7 @@ func process_player_input() -> void:
 
 	# Pulo
 	if Input.is_action_just_pressed(player_prefix + "up") and is_on_floor():
+		_reset_combo()
 		velocity.x = dir_x * walk_speed
 		velocity.y = jump_force
 		current_state = State.JUMP
@@ -216,6 +262,7 @@ func process_player_input() -> void:
 
 	# Agachar
 	if crouch and is_on_floor():
+		_reset_combo()
 		velocity.x = 0
 		current_state = State.CROUCH
 		return
@@ -230,6 +277,7 @@ func process_player_input() -> void:
 
 func reset_fighter(pos: Vector2) -> void:
 	_cancel_attack()
+	_reset_combo()
 	_special_seq += 1
 	_special_ready = true
 	_air_attack_used = false
@@ -253,12 +301,14 @@ func _cancel_attack() -> void:
 	_attack_posture = "stand"
 	_attack_has_hit = false
 	current_attack_damage = 0
+	_reset_combo()
 	hitbox.set_deferred("monitoring", false)
 	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	if has_node("Visuals/Hitbox/ColorRect"):
 		$Visuals/Hitbox/ColorRect.visible = false
 
 func _finish_attack() -> void:
+	var finished_posture := _attack_posture
 	_attack_posture = "stand"
 	_attack_has_hit = false
 	current_attack_damage = 0
@@ -268,6 +318,29 @@ func _finish_attack() -> void:
 		$Visuals/Hitbox/ColorRect.visible = false
 	if current_state != State.ATTACK:
 		return
+	if (
+		finished_posture == "stand"
+		and _combo_family != ""
+		and _queued_combo_family == _combo_family
+		and _combo_step < 3
+		and is_on_floor()
+	):
+		var next_name := _combo_anim_name(_combo_family, _combo_step + 1)
+		_queued_combo_family = ""
+		if anim.has_animation(next_name):
+			_combo_step += 1
+			_combo_window_timer = 0.0
+			start_attack(next_name, "stand")
+			return
+	if (
+		finished_posture == "stand"
+		and _combo_family != ""
+		and _combo_step < 3
+		and anim.has_animation(_combo_anim_name(_combo_family, _combo_step + 1))
+	):
+		_combo_window_timer = COMBO_WINDOW_TIME
+	else:
+		_reset_combo()
 	if not is_on_floor():
 		current_state = State.JUMP
 	elif not is_cpu and Input.is_action_pressed(player_prefix + "down"):
@@ -280,6 +353,7 @@ func try_special() -> void:
 		return
 	if current_state in [State.ATTACK, State.KO, State.HITSTUN, State.BLOCK]:
 		return
+	_reset_combo()
 	_special_ready = false
 	_special_seq += 1
 	var seq := _special_seq
@@ -319,7 +393,9 @@ func _spawn_special_projectile(proj_damage: int) -> void:
 		proj_damage,
 		special_projectile_texture,
 		special_projectile_anims,
-		special_projectile_hitbox_size
+		special_projectile_hitbox_size,
+		special_projectile_angle_deg,
+		special_projectile_gravity
 	)
 
 func start_attack(attack_name: String, posture: String = "stand") -> void:

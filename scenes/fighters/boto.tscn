@@ -3,16 +3,24 @@
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_whkvt"]
 [ext_resource type="Texture2D" uid="uid://b1msv73kfgfhj" path="res://assets/sprites/boto/boto_sheet.png" id="2_boto_sheet"]
 [ext_resource type="AnimationLibrary" uid="uid://d2bva7ohieogr" path="res://assets/sprites/boto/boto_anims.tres" id="3_boto_anims"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boto/boto_waterjet.png" id="4_boto_wj_tex"]
+[ext_resource type="AnimationLibrary" path="res://assets/sprites/boto/boto_waterjet_anims.tres" id="5_boto_wj_anims"]
 
 [node name="Boto" unique_id=424251490 instance=ExtResource("1_whkvt")]
 walk_speed = 340.0
+special_projectile_texture = ExtResource("4_boto_wj_tex")
+special_projectile_anims = ExtResource("5_boto_wj_anims")
+special_projectile_speed = 620.0
+special_projectile_spawn_delay = 0.24
+special_projectile_offset = Vector2(108, -158)
+special_projectile_hitbox_size = Vector2(105, 48)
 
 [node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
 position = Vector2(0, -122.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_boto_sheet")
 hframes = 4
-vframes = 13
+vframes = 18
 frame = 0
 
 [node name="AnimationPlayer" parent="." index="2" unique_id=387947680]
