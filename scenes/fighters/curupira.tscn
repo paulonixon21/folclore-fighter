@@ -18,7 +18,7 @@ scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_curupira_sheet")
 hframes = 4
 vframes = 14
-frame = 12
+frame = 16
 
 [node name="CollisionShape2D" parent="Visuals/Hurtbox" parent_id_path=PackedInt32Array(948684427) index="0" unique_id=1099669460]
 shape = SubResource("RectangleShape2D_xnmwc")
