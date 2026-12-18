@@ -374,7 +374,7 @@ func _cancel_attack() -> void:
 
 # ---------- ESPECIAL ----------
 func try_special() -> void:
-	if not _special_ready or is_attacking:
+	if not _special_ready or is_attacking or not is_on_floor():
 		return
 	if current_state in [State.KO, State.HITSTUN, State.BLOCK]:
 		return
