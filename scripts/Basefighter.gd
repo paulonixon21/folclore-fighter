@@ -133,6 +133,12 @@ func _ready() -> void:
 	start_position = global_position
 	current_hp = max_hp
 	
+	# Cada lutador precisa ter as PRÓPRIAS formas de colisão. Sem isso, os dois
+	# compartilham o mesmo recurso e um agachar muda o tamanho da caixa do outro.
+	if pushbox_col.shape != null:
+		pushbox_col.shape = pushbox_col.shape.duplicate()
+	if hurtbox_col.shape != null:
+		hurtbox_col.shape = hurtbox_col.shape.duplicate()
 	if hitbox_shape.shape != null:
 		hitbox_shape.shape = hitbox_shape.shape.duplicate()
 		
@@ -152,8 +158,6 @@ func _physics_process(delta: float) -> void:
 				process_cpu_ai()
 			else:
 				process_player_input()
-		elif current_state == State.JUMP and not is_cpu:
-			process_air_input()
 	else:
 		velocity.x = 0
 	move_and_slide()
@@ -212,16 +216,6 @@ func update_facing() -> void:
 		if new_dir != facing_dir:
 			facing_dir = new_dir
 			visuals.scale.x = facing_dir
-
-func process_air_input() -> void:
-	if _air_attack_used:
-		return
-	if Input.is_action_just_pressed(player_prefix + "punch"):
-		_air_attack_used = true
-		start_attack("jump_punch", "air")
-	elif Input.is_action_just_pressed(player_prefix + "kick"):
-		_air_attack_used = true
-		start_attack("jump_kick", "air")
 
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")
@@ -325,14 +319,7 @@ func start_attack(attack_name: String) -> void:
 	if _attack_posture != "air":
 		velocity.x = 0
 	current_state = State.ATTACK
-<<<<<<< Updated upstream
-	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	update_boxes()
-	if anim.has_animation(attack_name):
-		anim.play(attack_name)
-=======
-	update_boxes()
->>>>>>> Stashed changes
 
 	var anim_name: String = ATTACK_ANIM_ALIAS.get(attack_name, attack_name)
 	if anim.has_animation(anim_name):
