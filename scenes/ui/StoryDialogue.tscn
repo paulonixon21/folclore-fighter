@@ -1,6 +1,14 @@
 [gd_scene format=3 uid="uid://bb3tw3dnfxdh6"]
 
+[ext_resource type="Theme" uid="uid://veoufpuu3keq" path="res://themes/folclore_theme_textured.tres" id="1_b1o5y"]
 [ext_resource type="Script" uid="uid://bm8i86u3lov5r" path="res://scripts/story_dialogue.gd" id="1_coaxl"]
+[ext_resource type="Texture2D" uid="uid://ddhgnoell4lst" path="res://assets/ui/textures/story_dialogue_panel.png" id="3_moj8g"]
+[ext_resource type="Texture2D" uid="uid://bg2trov4yg47s" path="res://assets/ui/textures/portrait_background.png" id="4_3vlmm"]
+[ext_resource type="Texture2D" uid="uid://ccfq4agdumusp" path="res://assets/ui/textures/portrait_frame.png" id="5_gtofx"]
+[ext_resource type="AudioStream" uid="uid://divpm3t2rtam1" path="res://sounds/PossivelSomDialogo002.mp3" id="6_moj8g"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bsu3s"]
+texture = ExtResource("3_moj8g")
 
 [node name="StoryDialogue" type="Control" unique_id=1813812751]
 layout_mode = 3
@@ -9,6 +17,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_b1o5y")
 script = ExtResource("1_coaxl")
 
 [node name="Background" type="ColorRect" parent="." unique_id=891913228]
@@ -20,41 +29,82 @@ offset_bottom = 200.0
 
 [node name="DialoguePanel" type="Panel" parent="." unique_id=911687617]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 72.0
-offset_right = 1107.0
-offset_bottom = 196.0
+offset_left = 36.0
+offset_top = 32.0
+offset_right = 1116.0
+offset_bottom = 282.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_bsu3s")
 
-[node name="PortraitRect" type="TextureRect" parent="DialoguePanel"]
+[node name="DialogueSeparator" type="ColorRect" parent="DialoguePanel" unique_id=829617628]
+layout_mode = 0
+offset_left = 774.0
+offset_top = 22.0
+offset_right = 776.0
+offset_bottom = 228.0
+mouse_filter = 2
+color = Color(0.65882355, 0.45882353, 0.19607843, 1)
+
+[node name="PortraitBackground" type="TextureRect" parent="DialoguePanel" unique_id=2082462262]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 20.0
+offset_right = 1000.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("4_3vlmm")
+expand_mode = 1
+
+[node name="PortraitRect" type="TextureRect" parent="DialoguePanel" unique_id=1030048616]
 texture_filter = 1
 layout_mode = 0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = 116.0
-offset_bottom = 114.0
+offset_left = 850.0
+offset_top = 30.0
+offset_right = 990.0
+offset_bottom = 175.0
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="PortraitFrame" type="TextureRect" parent="DialoguePanel" unique_id=1706699855]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 20.0
+offset_right = 1000.0
+offset_bottom = 180.0
+mouse_filter = 2
+texture = ExtResource("5_gtofx")
+expand_mode = 1
+
 [node name="SpeakerLabel" type="Label" parent="DialoguePanel" unique_id=1199536438]
 layout_mode = 0
-offset_left = 130.0
-offset_top = 10.0
-offset_right = 600.0
-offset_bottom = 38.0
+offset_left = 790.0
+offset_top = 183.0
+offset_right = 1050.0
+offset_bottom = 227.0
+theme_override_colors/font_color = Color(0.9607843, 0.7764706, 0.43137255, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TextLabel" type="Label" parent="DialoguePanel" unique_id=776394441]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 0
-offset_left = 130.0
-offset_top = 42.0
-offset_right = 885.0
-offset_bottom = 114.0
-autowrap_mode = 2
+offset_left = 30.0
+offset_top = 25.0
+offset_right = 760.0
+offset_bottom = 170.0
+theme_override_colors/font_color = Color(0.9607843, 0.89411765, 0.7411765, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
 
 [node name="NextButton" type="Button" parent="DialoguePanel" unique_id=2107204181]
 layout_mode = 0
-offset_left = 900.0
-offset_top = 78.0
-offset_right = 1033.0
-offset_bottom = 112.0
-text = "Continuar >> "
+offset_left = 534.0
+offset_top = 185.0
+offset_right = 764.0
+offset_bottom = 227.0
+theme_override_font_sizes/font_size = 20
+text = "Continuar"
+
+[node name="SfxDialogue" type="AudioStreamPlayer" parent="." unique_id=695253365]
+stream = ExtResource("6_moj8g")

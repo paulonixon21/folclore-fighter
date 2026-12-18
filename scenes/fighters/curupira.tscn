@@ -3,16 +3,20 @@
 [ext_resource type="PackedScene" uid="uid://c28133p1xuktj" path="res://scenes/fighters/base_fighter.tscn" id="1_3aepq"]
 [ext_resource type="Texture2D" uid="uid://c8htvawc4cp28" path="res://assets/sprites/curupira/curupira_sheet.png" id="2_curupira_sheet"]
 [ext_resource type="AnimationLibrary" uid="uid://gmrwcygmf308" path="res://assets/sprites/curupira/curupira_anims.tres" id="3_curupira_anims"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xnmwc"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bt6bf"]
+[ext_resource type="Texture2D" uid="uid://c1obktau5o5wu" path="res://assets/sprites/curupira/curupira_fireball.png" id="4_curupira_fb_tex"]
+[ext_resource type="AnimationLibrary" path="res://assets/sprites/curupira/curupira_fireball_anims.tres" id="5_curupira_fb_anims"]
 
 [node name="Curupira" unique_id=424251490 instance=ExtResource("1_3aepq")]
 walk_speed = 400.0
 damage_multiplier = 1.1
+special_projectile_texture = ExtResource("4_curupira_fb_tex")
+special_projectile_anims = ExtResource("5_curupira_fb_anims")
+special_projectile_speed = 460.0
+special_projectile_spawn_delay = 0.22
+special_projectile_offset = Vector2(88, -88)
+special_projectile_hitbox_size = Vector2(78, 52)
 
-[node name="Sprite2D" parent="Visuals" parent_id_path=PackedInt32Array(291562473) index="0" unique_id=885742137]
+[node name="Sprite2D" parent="Visuals" index="0"]
 position = Vector2(0, -122.5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_curupira_sheet")
@@ -26,5 +30,5 @@ shape = SubResource("RectangleShape2D_xnmwc")
 [node name="CollisionShape2D" parent="Visuals/Hitbox" parent_id_path=PackedInt32Array(1730858962) index="0" unique_id=1295164862]
 shape = SubResource("RectangleShape2D_bt6bf")
 
-[node name="AnimationPlayer" parent="." index="2" unique_id=387947680]
+[node name="AnimationPlayer" parent="." index="2"]
 libraries/ = ExtResource("3_curupira_anims")

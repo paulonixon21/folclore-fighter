@@ -49,7 +49,7 @@ var story_battles: Array[Dictionary] = [
 	},
 	{
 		"opponent": "boto",
-		"stage": "BeiraRio",
+		"stage": "BeiraMar",
 		"pre_dialogue": [
 			{"speaker": "Boto Cor-de-Rosa", "text": "Ora, ora... Vieram estragar a minha festa na margem do rio?"},
 			{"speaker": "Guardião da Mata", "text": "Devolva a paz aos moradores da vila, Boto! Seus truques acabam aqui."},
@@ -75,10 +75,38 @@ var story_battles: Array[Dictionary] = [
 	}
 ]
 
+# Musica 
+
+var music_menu: AudioStreamPlayer
+const MENU_MUSIC := preload("res://sounds/musicaMenu001.mp3")
+var sfx_select: AudioStreamPlayer
+const SELECT_SFX := preload("res://sounds/BotaoSelect.mp3")
+var sfx_selectPersonagem: AudioStreamPlayer
+const SELECT_SFX_Personagem := preload("res://sounds/BotaoSelectPersonagem.wav")
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
 	load_settings()
+	
+	# adicionei linhas em ready ( cristian )
+	music_menu = AudioStreamPlayer.new()
+	music_menu.stream = MENU_MUSIC
+	music_menu.volume_db = -8.0 # ajuste de som
+	add_child(music_menu)
+	play_menu_music()
+	
+	sfx_select = AudioStreamPlayer.new()
+	sfx_select.stream = SELECT_SFX
+	sfx_select.volume_db = 0.0 # ajuste de som
+	add_child(sfx_select)
+	
+	sfx_selectPersonagem = AudioStreamPlayer.new()
+	sfx_selectPersonagem.stream = SELECT_SFX_Personagem
+	sfx_selectPersonagem.volume_db = 0.0 # ajuste de som
+	add_child(sfx_selectPersonagem)
+	
 
 func _process(_delta: float) -> void:
 	# Mantém sempre um botão focado nas telas de UI para navegação por teclado/controle
@@ -260,3 +288,19 @@ func open_settings() -> void:
 		return
 	var settings_popup = SETTINGS_SCENE.instantiate()
 	get_tree().current_scene.add_child(settings_popup)
+	
+
+# funcionamento da musica
+
+func play_menu_music() -> void:
+	if not music_menu.playing:
+		music_menu.play()
+
+func stop_menu_music() -> void:
+	music_menu.stop()
+	
+func play_select() -> void:
+	sfx_select.play()
+	
+func play_selectPersonagem() -> void:
+	sfx_selectPersonagem.play()

@@ -1,6 +1,22 @@
 [gd_scene format=3 uid="uid://ddkb34xiccow3"]
 
+[ext_resource type="Theme" uid="uid://veoufpuu3keq" path="res://themes/folclore_theme_textured.tres" id="1_dr788"]
 [ext_resource type="Script" uid="uid://batsxv4aofw7g" path="res://scripts/stage_select.gd" id="1_y6wgd"]
+[ext_resource type="Texture2D" uid="uid://db5lp5dbh10qg" path="res://assets/ui/backgrounds/menu_forest.png" id="3_wivvb"]
+[ext_resource type="Texture2D" uid="uid://4wn8fslwt5bh" path="res://assets/ui/heading_stage_select.png" id="4_dldta"]
+[ext_resource type="Texture2D" uid="uid://7twubb4cwpsj" path="res://assets/thumbnails/thumb_floresta.webp" id="4_pvfnx"]
+[ext_resource type="Texture2D" uid="uid://dghk0qlx1ksfb" path="res://assets/thumbnails/thumb_beira_mar.webp" id="5_mm0yn"]
+[ext_resource type="Texture2D" uid="uid://bv2xtgx4seiqh" path="res://assets/thumbnails/thumb_caverna.webp" id="6_bcfmo"]
+[ext_resource type="Texture2D" uid="uid://dlm5m184qttxn" path="res://assets/thumbnails/thumb_dunas.webp" id="7_jabq2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rq0k5"]
+bg_color = Color(0.7176471, 0.5137255, 0.22352941, 1)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62352943, 0.41568628, 0.17254902, 1)
 
 [node name="StageSelect" type="Control" unique_id=506972274]
 layout_mode = 3
@@ -9,35 +25,245 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_dr788")
 script = ExtResource("1_y6wgd")
 
+[node name="Background" type="TextureRect" parent="." unique_id=1829797945]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_wivvb")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundOverlay" type="ColorRect" parent="." unique_id=901203999]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03985555, 0.08984375, 0.058053557, 0.34901962)
+
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=162578600]
-layout_mode = 0
-offset_left = 429.0
-offset_top = 295.0
-offset_right = 755.0
-offset_bottom = 425.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -134.0
+offset_right = 540.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
 alignment = 1
 
 [node name="BtnFloresta" type="Button" parent="HBoxContainer" unique_id=1300027289]
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(252, 200)
 layout_mode = 2
+theme_type_variation = &"FolclorePortraitCard"
 
-[node name="BtnBeiraRio" type="Button" parent="HBoxContainer" unique_id=1407139973]
-custom_minimum_size = Vector2(100, 0)
+[node name="ThumbnailBorder" type="Panel" parent="HBoxContainer/BtnFloresta" unique_id=1524244503]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 234.0
+offset_bottom = 181.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rq0k5")
+
+[node name="Preview" type="TextureRect" parent="HBoxContainer/BtnFloresta" unique_id=276492531]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 232.0
+offset_bottom = 179.0
+mouse_filter = 2
+texture = ExtResource("4_pvfnx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="HBoxContainer/BtnFloresta" unique_id=1771924078]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -41.0
+offset_right = -8.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "Floresta"
+horizontal_alignment = 1
+
+[node name="BtnBeiraMar" type="Button" parent="HBoxContainer" unique_id=1407139973]
+custom_minimum_size = Vector2(252, 200)
 layout_mode = 2
+theme_type_variation = &"FolclorePortraitCard"
+
+[node name="ThumbnailBorder" type="Panel" parent="HBoxContainer/BtnBeiraMar" unique_id=272742258]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 234.0
+offset_bottom = 181.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rq0k5")
+
+[node name="Preview" type="TextureRect" parent="HBoxContainer/BtnBeiraMar" unique_id=1144008152]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 232.0
+offset_bottom = 179.0
+mouse_filter = 2
+texture = ExtResource("5_mm0yn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="HBoxContainer/BtnBeiraMar" unique_id=1415065815]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -41.0
+offset_right = -8.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "Beira Mar"
+horizontal_alignment = 1
 
 [node name="BtnCaverna" type="Button" parent="HBoxContainer" unique_id=1908959420]
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(252, 200)
 layout_mode = 2
+theme_type_variation = &"FolclorePortraitCard"
+
+[node name="ThumbnailBorder" type="Panel" parent="HBoxContainer/BtnCaverna" unique_id=1396523018]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 234.0
+offset_bottom = 181.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rq0k5")
+
+[node name="Preview" type="TextureRect" parent="HBoxContainer/BtnCaverna" unique_id=226820403]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 232.0
+offset_bottom = 179.0
+mouse_filter = 2
+texture = ExtResource("6_bcfmo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="HBoxContainer/BtnCaverna" unique_id=1195866582]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -41.0
+offset_right = -8.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "Caverna"
+horizontal_alignment = 1
+
+[node name="BtnDunas" type="Button" parent="HBoxContainer" unique_id=1352457445]
+custom_minimum_size = Vector2(252, 200)
+layout_mode = 2
+theme_type_variation = &"FolclorePortraitCard"
+
+[node name="ThumbnailBorder" type="Panel" parent="HBoxContainer/BtnDunas" unique_id=1292766956]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 234.0
+offset_bottom = 181.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rq0k5")
+
+[node name="Preview" type="TextureRect" parent="HBoxContainer/BtnDunas" unique_id=956301149]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 232.0
+offset_bottom = 179.0
+mouse_filter = 2
+texture = ExtResource("7_jabq2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="HBoxContainer/BtnDunas" unique_id=1265715601]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -41.0
+offset_right = -8.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "Dunas"
+horizontal_alignment = 1
 
 [node name="BtnBack" type="Button" parent="." unique_id=212618665]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 21.0
-offset_right = 136.0
-offset_bottom = 62.0
+layout_mode = 1
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 204.0
+offset_bottom = 72.0
+theme_type_variation = &"FolcloreMenuButton"
+theme_override_font_sizes/font_size = 16
 text = "Voltar
 "
+
+[node name="Heading" type="TextureRect" parent="." unique_id=1674476551]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 100.0
+offset_right = 300.0
+offset_bottom = 200.0
+grow_horizontal = 2
+texture = ExtResource("4_dldta")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="." unique_id=681290330]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -136.5
+offset_top = -40.0
+offset_right = 136.5
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "A / D — Navegar · J — Confirmar"
+horizontal_alignment = 1
 
 [connection signal="pressed" from="BtnBack" to="." method="_on_btn_back_pressed"]

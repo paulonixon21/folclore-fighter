@@ -1,6 +1,8 @@
 extends CharacterBody2D
 class_name BaseFighter
 
+const PROJECTILE_SCENE := preload("res://scenes/projectiles/Projectile.tscn")
+
 @export var player_prefix: String = "p1_" # Mudar para "p2_" no segundo jogador
 @export var is_cpu: bool = false
 
@@ -10,71 +12,18 @@ class_name BaseFighter
 @export var walk_speed: float = 260.0
 @export var jump_force: float = -620.0
 @export var gravity: float = 1600.0
-@export var damage_multiplier: float = 1.0 # balanceamento: 0.8 = bate mais fraco, 1.2 = mais forte
+@export var damage_multiplier: float = 1.0 # balanceamento: 0.9 = mais leve, 1.2 = mais forte
+
+@export_group("Especial")
+@export var special_cooldown: float = 3.0
+@export var special_projectile_texture: Texture2D = null
+@export var special_projectile_anims: AnimationLibrary = null
+@export var special_projectile_speed: float = 520.0
+@export var special_projectile_spawn_delay: float = 0.22
+@export var special_projectile_offset: Vector2 = Vector2(90, -90)
+@export var special_projectile_hitbox_size: Vector2 = Vector2(80, 48)
 
 enum State { IDLE, WALK, JUMP, CROUCH, ATTACK, BLOCK, HITSTUN, KO }
-# Dados dos golpes normais
-const ATTACKS = {
-	"punch": {
-		"damage": 10,
-		"width": 65.0,
-		"height": 45.0,
-		"offset_x": 45.0,
-		"offset_y": -20.0,
-		"active_time": 0.12,
-		"recovery": 0.20
-	},
-
-	"kick": {
-		"damage": 15,
-		"width": 95.0,
-		"height": 45.0,
-		"offset_x": 60.0,
-		"offset_y": -15.0,
-		"active_time": 0.16,
-		"recovery": 0.30
-	},
-
-	"crouch_punch": {
-		"damage": 12,
-		"width": 75.0,
-		"height": 35.0,
-		"offset_x": 45.0,
-		"offset_y": 5.0,
-		"active_time": 0.14,
-		"recovery": 0.23
-	},
-
-	"crouch_kick": {
-		"damage": 14,
-		"width": 100.0,
-		"height": 30.0,
-		"offset_x": 60.0,
-		"offset_y": 15.0,
-		"active_time": 0.16,
-		"recovery": 0.30
-	},
-
-	"air_punch": {
-		"damage": 12,
-		"width": 70.0,
-		"height": 45.0,
-		"offset_x": 45.0,
-		"offset_y": -45.0,
-		"active_time": 0.14,
-		"recovery": 0.22
-	},
-
-	"air_kick": {
-		"damage": 16,
-		"width": 105.0,
-		"height": 45.0,
-		"offset_x": 65.0,
-		"offset_y": -35.0,
-		"active_time": 0.17,
-		"recovery": 0.32
-	}
-}
 
 const STATE_TO_ANIM := {
 	State.IDLE: "idle",
@@ -86,21 +35,22 @@ const STATE_TO_ANIM := {
 	State.KO: "ko",
 }
 
-# Nomes das animações quando diferem do nome do golpe
-const ATTACK_ANIM_ALIAS := {
-	"air_punch": "jump_punch",
-	"air_kick": "jump_kick",
+const ATTACK_DAMAGE := {
+	"punch": 10,
+	"kick": 15,
+	"crouch_punch": 12,
+	"crouch_kick": 14,
+	"jump_punch": 12,
+	"jump_kick": 16,
+	"special": 22,
 }
 
-# Especial (cada personagem ajusta no Inspector ou no seu script)
-@export_group("Especial")
-@export var special_cooldown: float = 3.0
-var _special_ready: bool = true
-
-# Controle dos golpes
-var current_attack_damage: int = 0
-var is_attacking: bool = false
-var attack_has_hit: bool = false
+const ATTACK_HITBOX_CONFIG := {
+	"crouch_punch": {"pos": Vector2(95, -56), "size": Vector2(100, 52), "startup": 0.06, "active": 0.12, "recovery": 0.10},
+	"crouch_kick":  {"pos": Vector2(105, -18), "size": Vector2(118, 42), "startup": 0.08, "active": 0.14, "recovery": 0.14},
+	"jump_punch":   {"pos": Vector2(82, -55), "size": Vector2(95, 70),  "startup": 0.05, "active": 0.18, "recovery": 0.10},
+	"jump_kick":    {"pos": Vector2(90, -30), "size": Vector2(110, 75), "startup": 0.06, "active": 0.22, "recovery": 0.10},
+}
 
 var current_state: State = State.IDLE
 var _active_anim: String = ""
@@ -108,6 +58,10 @@ var _attack_posture: String = "stand"
 var _air_attack_used: bool = false
 var _attack_seq: int = 0
 var _block_crouched: bool = false
+var _special_ready: bool = true
+var _special_seq: int = 0
+var current_attack_damage: int = 10
+var _attack_has_hit: bool = false
 
 var _stand_push_size: Vector2 = Vector2(76, 190)
 var _stand_push_pos: Vector2 = Vector2(0, -85)
@@ -126,8 +80,12 @@ var start_position: Vector2
 @onready var pushbox_col: CollisionShape2D = $CollisionShape2D
 @onready var hurtbox_col: CollisionShape2D = $Visuals/Hurtbox/CollisionShape2D
 @onready var hitbox: Area2D = $Visuals/Hitbox
-@onready var hitbox_shape: CollisionShape2D = $Visuals/Hitbox/CollisionShape2D
+@onready var hitbox_col: CollisionShape2D = $Visuals/Hitbox/CollisionShape2D
 @onready var anim: AnimationPlayer = $AnimationPlayer
+
+@onready var sfx_punch: AudioStreamPlayer = $SfxPunch
+@onready var sfx_pulo: AudioStreamPlayer = $SfxPulo
+@onready var sfx_special: AudioStreamPlayer = $SfxEspecial
 
 func _ready() -> void:
 	start_position = global_position
@@ -140,11 +98,16 @@ func _ready() -> void:
 	# compartilham o mesmo recurso e um agachar muda o tamanho da caixa do outro.
 	if pushbox_col.shape != null:
 		pushbox_col.shape = pushbox_col.shape.duplicate()
-	if hurtbox_col.shape != null:
+		_stand_push_size = (pushbox_col.shape as RectangleShape2D).size
+		_stand_push_pos = pushbox_col.position
+	if hurtbox_col.shape is RectangleShape2D:
 		hurtbox_col.shape = hurtbox_col.shape.duplicate()
-	if hitbox_shape.shape != null:
-		hitbox_shape.shape = hitbox_shape.shape.duplicate()
-		
+		_stand_hurt_size = (hurtbox_col.shape as RectangleShape2D).size
+		_stand_hurt_pos = hurtbox_col.position
+	if hitbox_col.shape is RectangleShape2D:
+		hitbox_col.shape = hitbox_col.shape.duplicate()
+		_default_hitbox_size = (hitbox_col.shape as RectangleShape2D).size
+		_default_hitbox_pos = hitbox_col.position
 	hitbox.monitoring = false
 	hitbox.area_entered.connect(_on_hitbox_area_entered)
 	anim.animation_finished.connect(_on_animation_finished)
@@ -156,11 +119,13 @@ func _physics_process(delta: float) -> void:
 
 	if can_move:
 		update_facing()
-		if current_state in [State.IDLE, State.WALK, State.CROUCH, State.JUMP]:
+		if current_state in [State.IDLE, State.WALK, State.CROUCH]:
 			if is_cpu:
 				process_cpu_ai()
 			else:
 				process_player_input()
+		elif current_state == State.JUMP and not is_cpu:
+			process_air_input()
 	else:
 		velocity.x = 0
 	move_and_slide()
@@ -200,7 +165,8 @@ func update_animation() -> void:
 			anim.play(anim_name)
 
 func _on_animation_finished(_anim_name: StringName) -> void:
-	pass
+	if current_state == State.ATTACK:
+		_finish_attack()
 
 func apply_gravity(delta: float) -> void:
 	if not is_on_floor():
@@ -220,65 +186,70 @@ func update_facing() -> void:
 			facing_dir = new_dir
 			visuals.scale.x = facing_dir
 
+func process_air_input() -> void:
+	if _air_attack_used:
+		return
+	if Input.is_action_just_pressed(player_prefix + "punch"):
+		_air_attack_used = true
+
+		start_attack("jump_punch", "air")
+	elif Input.is_action_just_pressed(player_prefix + "kick"):
+		_air_attack_used = true
+		start_attack("jump_kick", "air")
+
+
 func process_player_input() -> void:
 	var dir_x = Input.get_axis(player_prefix + "left", player_prefix + "right")
 	var crouch = Input.is_action_pressed(player_prefix + "down")
 
-	# SOCOS
+	# Ataques (em pé ou agachado)
 	if Input.is_action_just_pressed(player_prefix + "punch"):
-		if not is_on_floor():
-			start_attack("air_punch")
-		elif crouch:
-			start_attack("crouch_punch")
+		if crouch and is_on_floor():
+			start_attack("crouch_punch", "crouch")
 		else:
-			start_attack("punch")
+			start_attack("punch", "stand")
 		return
-
-	# CHUTES
-	if Input.is_action_just_pressed(player_prefix + "kick"):
-		if not is_on_floor():
-			start_attack("air_kick")
-		elif crouch:
-			start_attack("crouch_kick")
+	elif Input.is_action_just_pressed(player_prefix + "kick"):
+		if crouch and is_on_floor():
+			start_attack("crouch_kick", "crouch")
 		else:
-			start_attack("kick")
+			start_attack("kick", "stand")
 		return
-
-	# ESPECIAL
-	if Input.is_action_just_pressed(player_prefix + "special"):
+	elif Input.is_action_just_pressed(player_prefix + "special"):
 		try_special()
 		return
 
-	# No ar só dá para atacar; não mexe no estado
-	if not is_on_floor():
-		return
-
-	# PULO
+	# Pulo
 	if Input.is_action_just_pressed(player_prefix + "up") and is_on_floor():
+		sfx_pulo.play()
 		velocity.x = dir_x * walk_speed
 		velocity.y = jump_force
 		current_state = State.JUMP
 		return
 
-	# AGACHAR
+	# Agachar
 	if crouch and is_on_floor():
 		velocity.x = 0
 		current_state = State.CROUCH
 		return
 
-	# ANDAR
+	# Andar
 	if dir_x != 0:
 		velocity.x = dir_x * walk_speed
 		current_state = State.WALK
 	else:
 		velocity.x = 0
-		if is_on_floor():
-			current_state = State.IDLE
+		current_state = State.IDLE
 
 func reset_fighter(pos: Vector2) -> void:
 	_cancel_attack()
+	_special_seq += 1
+	_special_ready = true
 	_air_attack_used = false
 	_block_crouched = false
+	for p in get_tree().get_nodes_in_group("projectiles"):
+		if p is FighterProjectile and p.owner_fighter == self:
+			p.queue_free()
 	global_position = pos
 	velocity = Vector2.ZERO
 	current_hp = max_hp
@@ -290,101 +261,46 @@ func reset_fighter(pos: Vector2) -> void:
 	update_boxes()
 	update_animation()
 
-func start_attack(attack_name: String) -> void:
-	if is_attacking:
-		return
-	if current_state in [State.KO, State.HITSTUN, State.BLOCK]:
-		return
-	if not ATTACKS.has(attack_name):
-		print("Golpe ainda não implementado: ", attack_name)
-		return
-
-	var attack = ATTACKS[attack_name]
-	var shape = hitbox_shape.shape as RectangleShape2D
-	if shape == null:
-		push_error("A Hitbox precisa utilizar RectangleShape2D.")
-		return
-
-	# Postura do golpe (usada para encolher a caixa ao agachar)
-	if attack_name.begins_with("crouch_"):
-		_attack_posture = "crouch"
-	elif attack_name.begins_with("air_"):
-		_attack_posture = "air"
-	else:
-		_attack_posture = "stand"
-
+func _cancel_attack() -> void:
 	_attack_seq += 1
-	var my_seq := _attack_seq
 
-	current_attack_damage = max(1, int(round(attack["damage"] * damage_multiplier)))
-	attack_has_hit = false
-	is_attacking = true
-	if _attack_posture != "air":
-		velocity.x = 0
-	current_state = State.ATTACK
-	update_boxes()
-
-	var anim_name: String = ATTACK_ANIM_ALIAS.get(attack_name, attack_name)
-	if anim.has_animation(anim_name):
-		anim.play(anim_name)
-	else:
-		_play_attack_fallback(attack_name, attack["active_time"] + attack["recovery"])
-	_active_anim = ""
-
-	shape.size = Vector2(attack["width"], attack["height"])
-	hitbox_shape.position = Vector2(attack["offset_x"], attack["offset_y"])
-	hitbox.set_deferred("monitoring", true)
-	if has_node("Visuals/Hitbox/ColorRect"):
-		$Visuals/Hitbox/ColorRect.visible = true
-
-	await get_tree().create_timer(attack["active_time"]).timeout
-	if my_seq != _attack_seq:
-		return # golpe foi cancelado (tomou dano, etc.)
+	_attack_posture = "stand"
+	_attack_has_hit = false
+	current_attack_damage = 0
 	hitbox.set_deferred("monitoring", false)
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	if has_node("Visuals/Hitbox/ColorRect"):
 		$Visuals/Hitbox/ColorRect.visible = false
-
-	await get_tree().create_timer(attack["recovery"]).timeout
-	if my_seq != _attack_seq:
-		return
-	_finish_attack()
-
-# Personagem sem animação do golpe (ex.: Caipora e Cuca por enquanto):
-# dá um pequeno avanço visual para o golpe não parecer parado.
-func _play_attack_fallback(attack_name: String, total: float) -> void:
-	var lunge := 14.0 if attack_name.ends_with("kick") else 8.0
-	var tw := create_tween()
-	tw.tween_property(visuals, "position:x", lunge * facing_dir, total * 0.3)
-	tw.tween_property(visuals, "position:x", 0.0, total * 0.7)
 
 func _finish_attack() -> void:
-	is_attacking = false
-	current_attack_damage = 0
 	_attack_posture = "stand"
-	_active_anim = ""
-	if current_state == State.ATTACK:
-		current_state = State.IDLE if is_on_floor() else State.JUMP
-
-func _cancel_attack() -> void:
-	visuals.position.x = 0.0
-	_attack_seq += 1 # invalida os timers pendentes do golpe
-	is_attacking = false
+	_attack_has_hit = false
 	current_attack_damage = 0
-	_attack_posture = "stand"
 	hitbox.set_deferred("monitoring", false)
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
 	if has_node("Visuals/Hitbox/ColorRect"):
 		$Visuals/Hitbox/ColorRect.visible = false
+	if current_state != State.ATTACK:
+		return
+	if not is_on_floor():
+		current_state = State.JUMP
+	elif not is_cpu and Input.is_action_pressed(player_prefix + "down"):
+		current_state = State.CROUCH
+	else:
+		current_state = State.IDLE
 
-# ---------- ESPECIAL ----------
 func try_special() -> void:
 	if not tem_especial() or not _special_ready or is_attacking or not is_on_floor():
 		return
-	if current_state in [State.KO, State.HITSTUN, State.BLOCK]:
+	if current_state in [State.ATTACK, State.KO, State.HITSTUN, State.BLOCK]:
 		return
 	_special_ready = false
+	_special_seq += 1
+	var seq := _special_seq
 	usar_especial()
 	await get_tree().create_timer(special_cooldown).timeout
-	_special_ready = true
+	if seq == _special_seq:
+		_special_ready = true
 
 # Sobrescreva nos scripts de cada personagem (Curupira, Caipora, Boto, Cuca)
 func tem_especial() -> bool:
@@ -395,7 +311,97 @@ func cpu_special_range() -> Vector2:
 	return Vector2(180.0, 500.0)
 
 func usar_especial() -> void:
-	print("Especial ainda não implementado em ", name)
+	if special_projectile_texture != null and special_projectile_anims != null:
+		start_attack("special", "stand")
+		var seq := _attack_seq
+		var proj_damage := current_attack_damage
+		await get_tree().create_timer(special_projectile_spawn_delay).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
+		_spawn_special_projectile(proj_damage)
+	elif anim.has_animation("special"):
+		start_attack("special", "stand")
+	else:
+		print("Especial ainda não implementado em ", name)
+
+func _spawn_special_projectile(proj_damage: int) -> void:
+	var proj := PROJECTILE_SCENE.instantiate() as FighterProjectile
+	if proj == null:
+		return
+	var parent_node := get_parent()
+	if parent_node == null:
+		proj.queue_free()
+		return
+	parent_node.add_child(proj)
+	proj.global_position = global_position + Vector2(special_projectile_offset.x * facing_dir, special_projectile_offset.y)
+	proj.setup(
+		self,
+		facing_dir,
+		special_projectile_speed,
+		proj_damage,
+		special_projectile_texture,
+		special_projectile_anims,
+		special_projectile_hitbox_size
+	)
+
+func start_attack(attack_name: String, posture: String = "stand") -> void:
+	_attack_seq += 1
+	var seq := _attack_seq
+	_attack_posture = posture
+	current_attack_damage = max(1, int(round(ATTACK_DAMAGE.get(attack_name, 10) * damage_multiplier)))
+	_attack_has_hit = false
+	if posture != "air":
+		velocity.x = 0
+	current_state = State.ATTACK
+	if "special" in attack_name:
+		
+		sfx_special.play()
+	else:
+		sfx_punch.pitch_scale = randf_range(0.9, 1.1) # leve variação de tom (opcional)
+		sfx_punch.play()
+	_set_box(hitbox_col, _default_hitbox_size, _default_hitbox_pos)
+	update_boxes()
+	if anim.has_animation(attack_name):
+		_active_anim = attack_name
+		hitbox.set_deferred("monitoring", false)
+		if anim.current_animation == attack_name:
+			anim.seek(0.0, true)
+		else:
+			anim.play(attack_name)
+	else:
+		# Sem animação própria ainda (ex: ataques agachados/aéreos ou placeholders):
+		# mantém a pose atual (crouch/jump) e dispara a hitbox dinâmica
+		if posture == "stand":
+			_active_anim = ""
+		var cfg: Dictionary = ATTACK_HITBOX_CONFIG.get(attack_name, {
+			"pos": _default_hitbox_pos,
+			"size": _default_hitbox_size,
+			"startup": 0.0,
+			"active": 0.15,
+			"recovery": 0.2,
+		})
+		_set_box(hitbox_col, cfg["size"], cfg["pos"])
+		var startup: float = cfg["startup"]
+		var active: float = cfg["active"]
+		var recovery: float = cfg["recovery"]
+		if startup > 0.0:
+			hitbox.monitoring = false
+			await get_tree().create_timer(startup).timeout
+			if seq != _attack_seq or current_state != State.ATTACK:
+				return
+		hitbox.monitoring = true
+		if has_node("Visuals/Hitbox/ColorRect"):
+			$Visuals/Hitbox/ColorRect.visible = true
+		await get_tree().create_timer(active).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
+		hitbox.monitoring = false
+		if has_node("Visuals/Hitbox/ColorRect"):
+			$Visuals/Hitbox/ColorRect.visible = false
+		await get_tree().create_timer(recovery).timeout
+		if seq != _attack_seq or current_state != State.ATTACK:
+			return
+		_finish_attack()
 
 func is_blocking() -> bool:
 	# Padrão Street Fighter: segurar para trás enquanto o oponente ataca defende
@@ -405,23 +411,13 @@ func is_blocking() -> bool:
 	return Input.is_action_pressed(back_action) and current_state in [State.IDLE, State.WALK, State.CROUCH]
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
-	# Impede múltiplos acertos no mesmo golpe
-	if not is_attacking or attack_has_hit:
+	if current_state != State.ATTACK or _attack_has_hit:
 		return
-
-	# Identifica o personagem atingido
-	var target = area.get_parent().get_parent()
-
+	var target = area.get_parent().get_parent() # Sobe de Hurtbox -> Visuals -> BaseFighter
 	if target is BaseFighter and target != self:
-		attack_has_hit = true
-
-		target.take_damage(
-			current_attack_damage,
-			facing_dir
-		)
-
-		# Desativa a hitbox após acertar
-		hitbox.set_deferred("monitoring", false)
+		_attack_has_hit = true
+		target.take_damage(current_attack_damage, facing_dir)
+		hitbox.set_deferred("monitoring", false) # Evita acertar múltiplas vezes no mesmo golpe
 
 func take_damage(amount: int, knockback_dir: int) -> void:
 	if current_state == State.KO or not can_move:

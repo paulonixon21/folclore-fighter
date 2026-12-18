@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://b4q3mk04ywu7b"]
 
 [ext_resource type="Script" uid="uid://6kxeiq23n4tj" path="res://scripts/settings_menu.gd" id="1_gtm51"]
+[ext_resource type="Texture2D" uid="uid://br7djislkt3lj" path="res://assets/ui/textures/settings_panel.png" id="2_pguvw"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gtm51"]
+texture = ExtResource("2_pguvw")
 
 [node name="SettingsMenu" type="Control" unique_id=70904095]
 process_mode = 3
@@ -31,6 +35,7 @@ offset_top = 78.0
 offset_right = 264.0
 offset_bottom = 578.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_gtm51")
 
 [node name="TitleLabel" type="Label" parent="Panel" unique_id=59612807]
 layout_mode = 0
@@ -87,9 +92,15 @@ layout_mode = 2
 mouse_filter = 0
 
 [node name="BtnClose" type="Button" parent="Panel" unique_id=1603109502]
-layout_mode = 0
-offset_left = 207.0
-offset_top = 460.0
-offset_right = 332.0
-offset_bottom = 491.0
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -48.0
+offset_right = 90.0
+grow_horizontal = 2
+grow_vertical = 0
 text = "Salvar e Fechar"

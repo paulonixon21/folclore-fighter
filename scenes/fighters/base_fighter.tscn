@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://16mis4wxuuf5" path="res://scripts/Basefighter.gd" id="1_c0pj1"]
 [ext_resource type="Texture2D" uid="uid://ltskj5k0ypcw" path="res://icon.svg" id="2_d2p6b"]
+[ext_resource type="AudioStream" uid="uid://dsalj8ir8j5jf" path="res://sounds/soco_001.mp3" id="3_ut4jd"]
+[ext_resource type="AudioStream" uid="uid://brg12f3nmmlq4" path="res://sounds/SomPulo.mp3" id="4_2v7v5"]
+[ext_resource type="AudioStream" uid="uid://b62hde1a0ocwu" path="res://sounds/habilidadeEspecial.mp3" id="5_30ahg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lnlw2"]
 size = Vector2(76, 190)
@@ -43,3 +46,12 @@ position = Vector2(90, -105)
 shape = SubResource("RectangleShape2D_d2p6b")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=387947680]
+
+[node name="SfxPunch" type="AudioStreamPlayer" parent="." unique_id=62768042]
+stream = ExtResource("3_ut4jd")
+
+[node name="SfxPulo" type="AudioStreamPlayer" parent="." unique_id=366791851]
+stream = ExtResource("4_2v7v5")
+
+[node name="SfxEspecial" type="AudioStreamPlayer" parent="." unique_id=1544035348]
+stream = ExtResource("5_30ahg")

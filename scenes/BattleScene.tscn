@@ -1,9 +1,40 @@
 [gd_scene format=3 uid="uid://dk0eh7nl66ave"]
 
 [ext_resource type="Script" uid="uid://chmnayxpl46at" path="res://scripts/BattleScene.gd" id="1_ltshs"]
+[ext_resource type="Texture2D" uid="uid://posp88hwudwe" path="res://assets/ui/textures/health_fill_green.png" id="2_3mvhd"]
+[ext_resource type="Texture2D" uid="uid://bnvxx0ywijpqn" path="res://assets/stages/map_floresta.webp" id="2_sdfhe"]
+[ext_resource type="Texture2D" uid="uid://cnj5yu2pbd8u7" path="res://assets/ui/textures/hud_life_frame.png" id="3_28s16"]
+[ext_resource type="Theme" uid="uid://veoufpuu3keq" path="res://themes/folclore_theme_textured.tres" id="4_ftvu5"]
+[ext_resource type="Texture2D" uid="uid://dy10nu1m3yo6e" path="res://assets/ui/textures/round_empty.png" id="5_0yex5"]
+[ext_resource type="Texture2D" uid="uid://br7djislkt3lj" path="res://assets/ui/textures/settings_panel.png" id="6_0yex5"]
+[ext_resource type="Texture2D" uid="uid://c4psi8a12vvq2" path="res://assets/ui/announcements/jogo_pausado.png" id="7_bsu3s"]
+[ext_resource type="AudioStream" uid="uid://dk21ex58frv0r" path="res://sounds/musica002Batalha.mp3" id="9_hrc4b"]
+[ext_resource type="AudioStream" uid="uid://dgq2xemxmg6vg" path="res://sounds/SomCaraFalandoFight.mp3" id="10_sgm0l"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gkmpl"]
 size = Vector2(1185, 9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wivvb"]
+bg_color = Color(0.1254902, 0.105882354, 0.0627451, 1)
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dldta"]
+texture = ExtResource("2_3mvhd")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pvfnx"]
+bg_color = Color(0.1254902, 0.105882354, 0.0627451, 1)
+corner_radius_top_left = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mm0yn"]
+texture = ExtResource("2_3mvhd")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sdfhe"]
+texture = ExtResource("6_0yex5")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ftvu5"]
+texture = ExtResource("6_0yex5")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ltshs"]
 size = Vector2(37.5, 647.5)
@@ -16,6 +47,16 @@ offset_left = -37.0
 offset_top = -25.0
 offset_right = 1194.0
 offset_bottom = 677.0
+
+[node name="StageArt" type="TextureRect" parent="." unique_id=525703370]
+offset_left = -37.0
+offset_top = -25.0
+offset_right = 1194.0
+offset_bottom = 677.0
+mouse_filter = 2
+texture = ExtResource("2_sdfhe")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Floor" type="StaticBody2D" parent="." unique_id=924549842]
 
@@ -32,111 +73,263 @@ position = Vector2(1013, 625)
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1480233690]
 
 [node name="P1HealthBar" type="ProgressBar" parent="HUD" unique_id=292778466]
-offset_left = 5.0
-offset_top = 3.0
-offset_right = 454.0
-offset_bottom = 30.0
+offset_left = 131.0
+offset_top = 48.0
+offset_right = 451.0
+offset_bottom = 68.0
+theme_override_styles/background = SubResource("StyleBoxFlat_wivvb")
+theme_override_styles/fill = SubResource("StyleBoxTexture_dldta")
+show_percentage = false
 
 [node name="P2HealthBar" type="ProgressBar" parent="HUD" unique_id=28729355]
-offset_left = 656.0
-offset_top = 4.0
-offset_right = 1150.0
-offset_bottom = 31.0
+offset_left = 701.0
+offset_top = 48.0
+offset_right = 1021.0
+offset_bottom = 68.0
+theme_override_styles/background = SubResource("StyleBoxFlat_pvfnx")
+theme_override_styles/fill = SubResource("StyleBoxTexture_mm0yn")
+show_percentage = false
+
+[node name="P1PortraitBackground" type="ColorRect" parent="HUD" unique_id=1198543943]
+offset_left = 40.0
+offset_top = 22.0
+offset_right = 114.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.09803922, 0.15294118, 0.11764706, 1)
+
+[node name="P1Portrait" type="TextureRect" parent="HUD" unique_id=1759868778]
+offset_left = 40.0
+offset_top = 22.0
+offset_right = 114.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="P2PortraitBackground" type="ColorRect" parent="HUD" unique_id=6232460]
+offset_left = 1038.0
+offset_top = 22.0
+offset_right = 1112.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.09803922, 0.15294118, 0.11764706, 1)
+
+[node name="P2Portrait" type="TextureRect" parent="HUD" unique_id=288163089]
+offset_left = 1038.0
+offset_top = 22.0
+offset_right = 1112.0
+offset_bottom = 92.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="P1LifeFrame" type="TextureRect" parent="HUD" unique_id=1262770088]
+offset_left = 16.0
+offset_top = -8.0
+offset_right = 466.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("3_28s16")
+expand_mode = 1
+
+[node name="P2LifeFrame" type="TextureRect" parent="HUD" unique_id=123586552]
+offset_left = 686.0
+offset_top = -8.0
+offset_right = 1136.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("3_28s16")
+expand_mode = 1
+flip_h = true
+
+[node name="TimerPanel" type="Panel" parent="HUD" unique_id=773052880]
+offset_left = 526.0
+offset_top = 12.0
+offset_right = 626.0
+offset_bottom = 74.0
+theme = ExtResource("4_ftvu5")
+theme_type_variation = &"FolcloreTimerPanel"
 
 [node name="TimerLabel" type="Label" parent="HUD" unique_id=111348105]
-offset_left = 513.0
-offset_top = 6.0
-offset_right = 594.0
-offset_bottom = 31.0
+offset_left = 526.0
+offset_top = 12.0
+offset_right = 626.0
+offset_bottom = 74.0
+theme = ExtResource("4_ftvu5")
+theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="P1RoundsLabel" type="Label" parent="HUD" unique_id=486406410]
-offset_left = 461.0
-offset_top = 6.0
-offset_right = 506.0
-offset_bottom = 31.0
+offset_left = 390.0
+offset_top = 78.0
+offset_right = 442.0
+offset_bottom = 102.0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Round1" type="TextureRect" parent="HUD/P1RoundsLabel" unique_id=799967058]
+layout_mode = 0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("5_0yex5")
+expand_mode = 1
+
+[node name="Round2" type="TextureRect" parent="HUD/P1RoundsLabel" unique_id=1682177202]
+layout_mode = 0
+offset_left = 28.0
+offset_right = 52.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("5_0yex5")
+expand_mode = 1
 
 [node name="P2RoundsLabel" type="Label" parent="HUD" unique_id=1006375708]
-offset_left = 606.0
-offset_top = 6.0
-offset_right = 651.0
-offset_bottom = 31.0
+offset_left = 710.0
+offset_top = 78.0
+offset_right = 762.0
+offset_bottom = 102.0
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Round1" type="TextureRect" parent="HUD/P2RoundsLabel" unique_id=1992394657]
+layout_mode = 0
+offset_left = 28.0
+offset_right = 52.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("5_0yex5")
+expand_mode = 1
+
+[node name="Round2" type="TextureRect" parent="HUD/P2RoundsLabel" unique_id=2115551390]
+layout_mode = 0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource("5_0yex5")
+expand_mode = 1
 
 [node name="ResultLabel" type="Label" parent="HUD" unique_id=876353386]
-offset_left = 249.0
-offset_top = 68.0
-offset_right = 850.0
-offset_bottom = 177.0
+offset_left = 176.0
+offset_top = 180.0
+offset_right = 976.0
+offset_bottom = 414.0
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Announcement" type="TextureRect" parent="HUD/ResultLabel" unique_id=185551372]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 15.0
+offset_right = 660.0
+offset_bottom = 165.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="GameOverPanel" type="Panel" parent="HUD" unique_id=224651071]
-offset_left = 341.0
-offset_top = 152.0
-offset_right = 757.0
-offset_bottom = 462.0
+offset_left = 356.0
+offset_top = 154.0
+offset_right = 796.0
+offset_bottom = 494.0
+theme = ExtResource("4_ftvu5")
+theme_override_styles/panel = SubResource("StyleBoxTexture_sdfhe")
+
+[node name="ColorRect" type="ColorRect" parent="HUD/GameOverPanel" unique_id=1487636484]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -356.0
+offset_top = -154.0
+offset_right = 796.0
+offset_bottom = 494.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="WinnerHeading" type="TextureRect" parent="HUD/GameOverPanel" unique_id=2039459907]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 24.0
+offset_right = 385.0
+offset_bottom = 128.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BtnRematch" type="Button" parent="HUD/GameOverPanel" unique_id=1239284601]
 layout_mode = 0
-offset_left = 134.0
-offset_top = 100.0
-offset_right = 302.0
-offset_bottom = 134.0
+offset_left = 70.0
+offset_top = 155.0
+offset_right = 370.0
+offset_bottom = 203.0
 text = "Revanche"
 
 [node name="BtnQuit" type="Button" parent="HUD/GameOverPanel" unique_id=1178498900]
 layout_mode = 0
-offset_left = 135.0
-offset_top = 183.0
-offset_right = 303.0
-offset_bottom = 218.0
+offset_left = 70.0
+offset_top = 225.0
+offset_right = 370.0
+offset_bottom = 273.0
 text = "Voltar ao Menu"
 
 [node name="PausePanel" type="Panel" parent="HUD" unique_id=883491941]
 process_mode = 2
-offset_left = 344.0
-offset_top = 155.0
-offset_right = 756.0
-offset_bottom = 459.0
+offset_left = 356.0
+offset_top = 154.0
+offset_right = 796.0
+offset_bottom = 494.0
+theme = ExtResource("4_ftvu5")
+theme_override_styles/panel = SubResource("StyleBoxTexture_ftvu5")
+
+[node name="ColorRect" type="ColorRect" parent="HUD/PausePanel" unique_id=302363957]
+show_behind_parent = true
+layout_mode = 0
+offset_left = -356.0
+offset_top = -154.0
+offset_right = 796.0
+offset_bottom = 494.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
 
 [node name="BtnResume" type="Button" parent="HUD/PausePanel" unique_id=512049843]
 layout_mode = 0
-offset_left = 171.0
-offset_top = 103.0
-offset_right = 257.0
-offset_bottom = 134.0
+offset_left = 70.0
+offset_top = 110.0
+offset_right = 370.0
+offset_bottom = 158.0
+theme_type_variation = &"FolcloreMenuButton"
 text = "Continuar"
-
-[node name="BtnQuitMatch" type="Button" parent="HUD/PausePanel" unique_id=522187891]
-layout_mode = 0
-offset_left = 133.0
-offset_top = 187.0
-offset_right = 290.0
-offset_bottom = 218.0
-text = "Voltar para o Menu"
-
-[node name="Label" type="Label" parent="HUD/PausePanel" unique_id=681026182]
-layout_mode = 0
-offset_left = 103.0
-offset_top = 24.0
-offset_right = 325.0
-offset_bottom = 71.0
-text = "JOGO PAUSADO"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="BtnSettingsPause" type="Button" parent="HUD/PausePanel" unique_id=205500281]
 layout_mode = 0
-offset_left = 150.0
-offset_top = 144.0
-offset_right = 269.0
-offset_bottom = 175.0
+offset_left = 70.0
+offset_top = 180.0
+offset_right = 370.0
+offset_bottom = 228.0
 text = "Configurações"
+
+[node name="BtnQuitMatch" type="Button" parent="HUD/PausePanel" unique_id=522187891]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 250.0
+offset_right = 370.0
+offset_bottom = 298.0
+text = "Voltar para o Menu"
+
+[node name="Heading" type="TextureRect" parent="HUD/PausePanel" unique_id=91072173]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 20.0
+offset_right = 385.0
+offset_bottom = 100.0
+texture = ExtResource("7_bsu3s")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StoryLayer" type="CanvasLayer" parent="." unique_id=705217382]
+layer = 10
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1865988096]
 offset = Vector2(576, 324)
@@ -153,3 +346,12 @@ shape = SubResource("RectangleShape2D_ltshs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=342997477]
 position = Vector2(1168, 324)
 shape = SubResource("RectangleShape2D_ltshs")
+
+[node name="MusicBattle" type="AudioStreamPlayer" parent="." unique_id=258970578]
+stream = ExtResource("9_hrc4b")
+volume_db = -6.386
+autoplay = true
+
+[node name="SfxFight" type="AudioStreamPlayer" parent="." unique_id=1631512886]
+stream = ExtResource("10_sgm0l")
+volume_db = 4.562
