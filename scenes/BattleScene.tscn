@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dk0eh7nl66ave"]
 
 [ext_resource type="Script" uid="uid://chmnayxpl46at" path="res://scripts/BattleScene.gd" id="1_ltshs"]
+[ext_resource type="AudioStream" uid="uid://bh6kbvsm23avw" path="res://sounds/musica001Batalha.wav" id="2_gkmpl"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gkmpl"]
 size = Vector2(1185, 9)
@@ -153,3 +154,8 @@ shape = SubResource("RectangleShape2D_ltshs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=342997477]
 position = Vector2(1168, 324)
 shape = SubResource("RectangleShape2D_ltshs")
+
+[node name="MusicBattle" type="AudioStreamPlayer" parent="." unique_id=258970578]
+stream = ExtResource("2_gkmpl")
+volume_db = -6.386
+autoplay = true
