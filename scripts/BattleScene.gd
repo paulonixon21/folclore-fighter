@@ -13,6 +13,7 @@ extends Node2D
 @onready var btn_resume: Button = $HUD/PausePanel/BtnResume
 @onready var btn_quit_match: Button = $HUD/PausePanel/BtnQuitMatch
 @onready var btn_settings_pause: Button = $HUD/PausePanel/BtnSettingsPause
+@onready var sfx_fight: AudioStreamPlayer = $SfxFight
 
 const SETTINGS_SCENE = preload("res://scenes/ui/SettingsMenu.tscn")
 const DIALOGUE_SCENE = preload("res://scenes/ui/StoryDialogue.tscn")
@@ -170,6 +171,7 @@ func start_round() -> void:
 	await get_tree().create_timer(1.2).timeout
 	
 	set_announcement("LUTEM!")
+	sfx_fight.play()
 	await get_tree().create_timer(0.6).timeout
 	
 	result_label.visible = false

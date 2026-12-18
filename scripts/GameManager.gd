@@ -84,6 +84,7 @@ const SELECT_SFX := preload("res://sounds/BotaoSelect.mp3")
 var sfx_selectPersonagem: AudioStreamPlayer
 const SELECT_SFX_Personagem := preload("res://sounds/BotaoSelectPersonagem.wav")
 
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_game()
