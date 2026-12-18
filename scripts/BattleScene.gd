@@ -299,7 +299,8 @@ func _on_quit_match_pressed() -> void:
 func _on_settings_pause_pressed() -> void:
 	var settings_popup = SETTINGS_SCENE.instantiate()
 	$HUD.add_child(settings_popup)
-	
+
+
 func _show_story_dialogue() -> void:
 	$HUD.hide()
 
