@@ -1,0 +1,97 @@
+[gd_resource type="Theme" format=3 uid="uid://beeugf1fwx0w5"]
+
+[ext_resource type="Texture2D" uid="uid://dcwsum7upyq8" path="res://assets/ui/textures/remap/normal.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bqklvcdbwa0a1" path="res://assets/ui/textures/remap/hover.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://buytij1ey5q0n" path="res://assets/ui/textures/remap/pressed.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://qrm2ptw3ix15" path="res://assets/ui/textures/remap/disabled.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://d5sc0vvc22e4" path="res://assets/ui/textures/remap/focus.png" id="5"]
+
+[sub_resource type="StyleBoxTexture" id="Remap_disabled"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+texture = ExtResource("4")
+texture_margin_left = 24.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Remap_focus"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+texture = ExtResource("5")
+texture_margin_left = 24.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+draw_center = false
+
+[sub_resource type="StyleBoxTexture" id="Remap_hover"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+texture = ExtResource("2")
+texture_margin_left = 24.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Remap_pressed"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+texture = ExtResource("3")
+texture_margin_left = 24.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Remap_normal"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+texture = ExtResource("1")
+texture_margin_left = 24.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[resource]
+Button/colors/font_color = Color(0.96, 0.89, 0.73, 1)
+Button/colors/font_disabled_color = Color(0.61, 0.57, 0.48, 1)
+Button/colors/font_focus_color = Color(0.96, 0.89, 0.73, 1)
+Button/colors/font_hover_color = Color(0.96, 0.89, 0.73, 1)
+Button/colors/font_hover_pressed_color = Color(0.96, 0.89, 0.73, 1)
+Button/colors/font_pressed_color = Color(0.96, 0.89, 0.73, 1)
+Button/font_sizes/font_size = 16
+Button/styles/disabled = SubResource("Remap_disabled")
+Button/styles/focus = SubResource("Remap_focus")
+Button/styles/hover = SubResource("Remap_hover")
+Button/styles/hover_pressed = SubResource("Remap_pressed")
+Button/styles/normal = SubResource("Remap_normal")
+Button/styles/pressed = SubResource("Remap_pressed")
+OptionButton/colors/font_color = Color(0.96, 0.89, 0.73, 1)
+OptionButton/colors/font_disabled_color = Color(0.61, 0.57, 0.48, 1)
+OptionButton/colors/font_focus_color = Color(0.96, 0.89, 0.73, 1)
+OptionButton/colors/font_hover_color = Color(0.96, 0.89, 0.73, 1)
+OptionButton/colors/font_hover_pressed_color = Color(0.96, 0.89, 0.73, 1)
+OptionButton/colors/font_pressed_color = Color(0.96, 0.89, 0.73, 1)
+OptionButton/constants/arrow_margin = 12
+OptionButton/constants/modulate_arrow = 1
+OptionButton/font_sizes/font_size = 16
+OptionButton/styles/disabled = SubResource("Remap_disabled")
+OptionButton/styles/focus = SubResource("Remap_focus")
+OptionButton/styles/hover = SubResource("Remap_hover")
+OptionButton/styles/hover_pressed = SubResource("Remap_pressed")
+OptionButton/styles/normal = SubResource("Remap_normal")
+OptionButton/styles/pressed = SubResource("Remap_pressed")

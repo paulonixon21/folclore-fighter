@@ -1,6 +1,7 @@
 extends Control
 
 @onready var status_label: Label = $StatusLabel
+@onready var controls_label: Label = $ControlsLabel
 @onready var grid: GridContainer = $GridContainer
 
 var buttons: Array[Button] = []
@@ -18,6 +19,8 @@ var border_overlays: Array[Control] = []
 
 const COLOR_P1 := Color(0.15, 0.75, 1.0, 1.0) # Azul P1
 const COLOR_P2 := Color(1.0, 0.25, 0.25, 1.0) # Vermelho P2
+const SELECTION_FRAME: Texture2D = preload("res://assets/ui/selection_frame.png")
+const LOCK_ICON: Texture2D = preload("res://assets/ui/lock_icon.png")
 
 func _ready() -> void:
 	buttons = [
@@ -163,54 +166,117 @@ func _on_button_clicked(index: int) -> void:
 
 func update_status_text() -> void:
 	if GameManager.current_mode == "STORY":
-		status_label.text = "MODO HISTÓRIA: ESCOLHA SEU HERÓI (W/A/S/D + J)"
+		status_label.text = "Escolha seu herói"
+		controls_label.text = "A / D: Navegar  •  J: Confirmar"
+
 	elif GameManager.current_mode == "VERSUS_CPU":
+		controls_label.text = "A / D: Navegar  •  J: Confirmar"
+
 		if not p1_confirmed:
-			status_label.text = "JOGADOR 1: ESCOLHA SEU LUTADOR (W/A/S/D + J)"
+			status_label.text = "Escolha seu personagem"
+		elif not p2_confirmed:
+			status_label.text = "Escolha seu adversário"
 		else:
-			status_label.text = "ESCOLHA O OPONENTE DA CPU (W/A/S/D + J)"
+			status_label.text = "Lutadores confirmados!"
+
 	else:
-		var p1_txt = "P1 PRONTO!" if p1_confirmed else "P1: W/A/S/D + J"
-		var p2_txt = "P2 PRONTO!" if p2_confirmed else "P2: SETAS + NUM1/U"
-		status_label.text = p1_txt + "   |   " + p2_txt
+		var p1_txt = "P1: Confirmado" if p1_confirmed else "P1: Selecionando"
+		var p2_txt = "P2: Confirmado" if p2_confirmed else "P2: Selecionando"
+
+		status_label.text = p1_txt + "     |     " + p2_txt
+		controls_label.text = "P1: A / D + J     |     P2: ← / → + NUM1/U"
 
 func redraw_all_borders() -> void:
 	for overlay in border_overlays:
 		overlay.queue_redraw()
 
 func _draw_selection_border(overlay: Control, index: int) -> void:
+	if buttons[index].disabled:
+		var icon_size := Vector2(60, 60)
+		var icon_position := (overlay.size - icon_size) / 2.0
+
+		overlay.draw_texture_rect(
+			LOCK_ICON,
+			Rect2(icon_position, icon_size),
+			false
+		)
+		return	
 	var has_p1 = (p1_index == index)
-	var has_p2 = (GameManager.current_mode != "STORY") and (p2_index == index)
-	
+	var has_p2 = (p2_index == index) and (
+		GameManager.current_mode == "VERSUS_P2"
+		or (
+			GameManager.current_mode == "VERSUS_CPU"
+			and cpu_picking_opponent
+		)
+	)
+
 	if not has_p1 and not has_p2:
 		return
-		
-	var rect = Rect2(Vector2.ZERO, overlay.size)
-	var w = rect.size.x
-	var h = rect.size.y
-	var thickness = 6.0
-	var half = thickness * 0.5
-	
+
+	var rect := Rect2(Vector2.ZERO, overlay.size)
+	var w := overlay.size.x
+	var h := overlay.size.y
+	var tex_size := SELECTION_FRAME.get_size()
+	var p2_label := "CPU" if GameManager.current_mode == "VERSUS_CPU" else "P2"
+
 	if has_p1 and has_p2:
-		# P1 ocupa metade SUPERIOR e DIREITA (do canto sup-esq -> sup-dir -> inf-dir)
-		var pts_p1 = PackedVector2Array([
-			Vector2(half, half),
-			Vector2(w - half, half),
-			Vector2(w - half, h - half)
-		])
-		overlay.draw_polyline(pts_p1, COLOR_P1, thickness)
-		
-		# P2 ocupa metade INFERIOR e ESQUERDA (do canto sup-esq -> inf-esq -> inf-dir)
-		var pts_p2 = PackedVector2Array([
-			Vector2(half, half),
-			Vector2(half, h - half),
-			Vector2(w - half, h - half)
-		])
-		overlay.draw_polyline(pts_p2, COLOR_P2, thickness)
+		overlay.draw_texture_rect_region(
+			SELECTION_FRAME,
+			Rect2(0, 0, w / 2.0, h),
+			Rect2(0, 0, tex_size.x / 2.0, tex_size.y),
+			COLOR_P1
+		)
+		overlay.draw_texture_rect_region(
+			SELECTION_FRAME,
+			Rect2(w / 2.0, 0, w / 2.0, h),
+			Rect2(tex_size.x / 2.0, 0, tex_size.x / 2.0, tex_size.y),
+			COLOR_P2
+		)
+		_draw_player_badge(overlay, "P1", COLOR_P1, p1_confirmed, w / 4.0)
+		_draw_player_badge(overlay, p2_label, COLOR_P2, p2_confirmed, w * 0.75)
+
 	elif has_p1:
-		overlay.draw_rect(rect.grow(-half), COLOR_P1, false, thickness)
+		overlay.draw_texture_rect(SELECTION_FRAME, rect, false, COLOR_P1)
+		_draw_player_badge(overlay, "P1", COLOR_P1, p1_confirmed, w / 2.0)
+
 	elif has_p2:
-		overlay.draw_rect(rect.grow(-half), COLOR_P2, false, thickness)
+		overlay.draw_texture_rect(SELECTION_FRAME, rect, false, COLOR_P2)
+		_draw_player_badge(overlay, p2_label, COLOR_P2, p2_confirmed, w / 2.0)
+		
+func _draw_player_badge(overlay: Control, player: String, color: Color, confirmed: bool, center_x: float) -> void:
+	var caption := player + " OK" if confirmed else player
+	var font := overlay.get_theme_default_font()
+	var font_size := 15
+
+	var text_width := font.get_string_size(
+		caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+	).x
+
+	var badge_width := text_width + 20.0
+
+	var badge := Rect2(
+		center_x - badge_width / 2.0,
+		8.0,
+		badge_width,
+		24.0
+	)
+
+	overlay.draw_rect(badge, Color(0.07, 0.10, 0.09, 0.96), true)
+	overlay.draw_rect(badge, color, false, 2.0)
+
+	var baseline := badge.position.y + (
+		badge.size.y - font.get_height(font_size)
+	) / 2.0 + font.get_ascent(font_size)
+
+	overlay.draw_string(
+		font,
+		Vector2(center_x - text_width / 2.0, baseline),
+		caption,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		Color.WHITE
+	)
 
 func _on_btn_back_pressed() -> void:
 	if GameManager.current_mode == "VERSUS_CPU" and p1_confirmed and not p2_confirmed:
